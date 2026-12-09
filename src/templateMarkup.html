@@ -13,10 +13,12 @@
      <li class="nav-item"><a class="nav-link active" href="#" data-section="general" onclick="showSection('general')"> <i class="bi bi-info-circle"></i> <span>Thông tin chung</span> </a></li>
      <li class="nav-item"><a class="nav-link" href="#" data-section="matrix" onclick="showSection('matrix')"> <i class="bi bi-grid-3x3"></i> <span>Ma trận đề</span> </a></li>
      <li class="nav-item"><a class="nav-link" href="#" data-section="materials" onclick="showSection('materials')"> <i class="bi bi-database-check"></i> <span>Ngân hàng câu hỏi</span> </a></li>
+     <li class="nav-item"><a class="nav-link" href="#" data-section="documents" onclick="showSection('documents')"> <i class="bi bi-folder2-open"></i> <span>Tài liệu</span> </a></li>
      <li class="nav-item"><a class="nav-link" href="#" data-section="specification" onclick="showSection('specification')"> <i class="bi bi-list-check"></i> <span>Bản đặc tả</span> </a></li>
      <li class="nav-item"><a class="nav-link" href="#" data-section="questions" onclick="showSection('questions')"> <i class="bi bi-question-circle"></i> <span>Sinh đề minh họa</span> </a></li>
      <li class="nav-item"><a class="nav-link" href="#" data-section="review" onclick="showSection('review')"> <i class="bi bi-book"></i> <span>Đề cương ôn tập</span> </a></li>
      <li class="nav-item"><a class="nav-link" href="#" data-section="export" onclick="showSection('export')"> <i class="bi bi-download"></i> <span>Xuất tài liệu</span> </a></li>
+     <li class="nav-item"><a class="nav-link" href="#" data-section="projects" onclick="showSection('projects')"> <i class="bi bi-clock-history"></i> <span>Lịch sử / Nhiệm vụ</span> </a></li>
      <li class="nav-item"><a class="nav-link" href="#" data-section="automation" onclick="showSection('automation')"> <i class="bi bi-lightning-fill"></i> <span>Smart Automation</span> </a></li>
     </ul>
     <div class="mt-auto pt-4" style="border-top: 1px solid rgba(255,255,255,0.2);">
@@ -28,8 +30,20 @@
     <!-- Section 1: General Information -->
     <section id="sectionGeneral" class="section active">
      <div class="page-header">
-      <h1><i class="bi bi-info-circle me-2"></i>Thông tin chung <span id="autoSaveBadge" class="badge bg-light text-secondary border fw-normal fs-6 ms-2"><i class="bi bi-cloud-check text-success me-1"></i>Tự động lưu vào trình duyệt</span></h1>
-      <p>Nhập thông tin cơ bản về đề kiểm tra và giáo viên</p>
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+       <div>
+        <h1><i class="bi bi-info-circle me-2"></i>Thông tin chung <span id="autoSaveBadge" class="badge bg-light text-secondary border fw-normal fs-6 ms-2"><i class="bi bi-cloud-check text-success me-1"></i>Tự động lưu vào trình duyệt</span></h1>
+        <p class="mb-0">Nhập thông tin cơ bản về đề kiểm tra và giáo viên</p>
+       </div>
+       <div class="d-flex align-items-center gap-2 flex-wrap">
+        <button type="button" class="btn btn-sm btn-outline-primary" onclick="showSection('projects')" title="Xem lịch sử các lần thực hiện và chuyển đổi nhiệm vụ">
+         <i class="bi bi-clock-history me-1"></i>Nhiệm vụ: <strong id="activeSessionLabel">Mặc định</strong>
+        </button>
+        <button type="button" class="btn btn-sm btn-success" onclick="saveCurrentWorkSession()" title="Lưu snapshot toàn bộ dữ liệu hiện tại vào lịch sử">
+         <i class="bi bi-floppy me-1"></i>Lưu lần thực hiện
+        </button>
+       </div>
+      </div>
      </div>
      <div class="content-card">
       <h5 class="card-title"><i class="bi bi-building"></i> Thông tin đơn vị</h5>
@@ -114,8 +128,21 @@
     </section><!-- Section 2: Matrix Builder -->
     <section id="sectionMatrix" class="section">
      <div class="page-header">
-      <h1><i class="bi bi-grid-3x3 me-2"></i>Ma trận đề kiểm tra</h1>
-      <p>Xây dựng ma trận đề theo cấu trúc Công văn 7991/BGDĐT-GDTrH</p>
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+       <div>
+        <h1><i class="bi bi-grid-3x3 me-2"></i>Ma trận đề kiểm tra</h1>
+        <p class="mb-0">Xây dựng ma trận đề theo cấu trúc Công văn 7991/BGDĐT-GDTrH</p>
+       </div>
+       <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="badge bg-light text-secondary border py-2 px-2 session-autosave-badge"><i class="bi bi-hdd-check text-success me-1"></i>Tự động lưu</span>
+        <button type="button" class="btn btn-sm btn-outline-primary" onclick="showSection('projects')" title="Xem tất cả các lần thực hiện đã lưu">
+         <i class="bi bi-clock-history me-1"></i>Lịch sử: <strong class="active-session-name-text">Mặc định</strong>
+        </button>
+        <button type="button" class="btn btn-sm btn-success" onclick="saveCurrentWorkSession()" title="Cập nhật Ma trận vào Lịch sử / Nhiệm vụ">
+         <i class="bi bi-floppy me-1"></i>Lưu vào Lịch sử
+        </button>
+       </div>
+      </div>
      </div>
      <div class="content-card">
       <div class="action-buttons">
@@ -234,15 +261,104 @@
        </div>
       </div>
      </div>
+    </section><!-- Section 3A: Reference Documents (Tài liệu căn cứ cho Bản đặc tả) -->
+    <section id="sectionDocuments" class="section">
+     <div class="page-header">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+       <div>
+        <h1><i class="bi bi-folder2-open me-2"></i>Tài liệu nguồn (Căn cứ Bản đặc tả)</h1>
+        <p class="mb-0">Tải lên Sách giáo khoa (SGK), Sách giáo viên (SGV) hoặc tài liệu chuẩn (PDF, DOCX, TXT) để làm căn cứ xây dựng Yêu cầu cần đạt chính xác tuyệt đối</p>
+       </div>
+       <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="badge bg-light text-secondary border py-2 px-2 session-autosave-badge"><i class="bi bi-hdd-check text-success me-1"></i>Tự động lưu</span>
+        <button type="button" class="btn btn-sm btn-outline-primary" onclick="showSection('projects')" title="Xem tất cả các lần thực hiện đã lưu">
+         <i class="bi bi-clock-history me-1"></i>Lịch sử: <strong class="active-session-name-text">Mặc định</strong>
+        </button>
+        <button type="button" class="btn btn-sm btn-success" onclick="saveCurrentWorkSession()" title="Lưu kho tài liệu vào Lịch sử / Nhiệm vụ">
+         <i class="bi bi-floppy me-1"></i>Lưu vào Lịch sử
+        </button>
+       </div>
+      </div>
+     </div>
+
+     <div class="content-card mb-4">
+      <div class="row g-3 align-items-end mb-3">
+       <div class="col-md-5">
+        <label class="form-label fw-semibold" for="docCategorySelect"><i class="bi bi-tag me-1 text-primary"></i>Phân loại tài liệu khi tải lên</label>
+        <select class="form-select" id="docCategorySelect">
+         <option value="Sách giáo khoa (SGK)">Sách giáo khoa (SGK)</option>
+         <option value="Sách giáo viên (SGV)">Sách giáo viên (SGV)</option>
+         <option value="Chương trình GDPT 2018">Chương trình GDPT 2018</option>
+         <option value="Tài liệu tham khảo khác">Tài liệu tham khảo / Chuyên đề khác</option>
+        </select>
+       </div>
+       <div class="col-md-7 d-flex justify-content-md-end flex-wrap gap-2">
+        <button type="button" class="btn btn-primary fw-semibold" onclick="document.getElementById('generalMaterialsInput').click()">
+         <i class="bi bi-cloud-arrow-up me-2"></i>Chọn file tài liệu (PDF, DOCX, TXT...)
+        </button>
+        <button type="button" class="btn btn-success fw-semibold" onclick="applyMaterialsToSpecification(true)">
+         <i class="bi bi-list-check me-2"></i>Xây dựng YCCĐ Bản đặc tả từ Tài liệu
+        </button>
+       </div>
+      </div>
+
+      <div id="generalMaterialsDropzone" class="border border-2 border-primary border-opacity-50 rounded-3 p-4 text-center bg-light" style="cursor: pointer; border-style: dashed !important;" tabindex="0" role="button" aria-label="Kéo thả hoặc nhấn để chọn file tài liệu">
+       <i class="bi bi-file-earmark-richtext fs-1 text-primary d-block mb-2"></i>
+       <h6 class="fw-bold mb-1">Kéo thả file hoặc bấm vào đây để tải tài liệu lên</h6>
+       <p class="text-muted small mb-0">Hỗ trợ định dạng: <strong>.PDF, .DOCX, .TXT, .MD, .CSV</strong> · Có thể tải lên nhiều file (SGK + SGV + Tài liệu bổ trợ) cùng lúc</p>
+       <input type="file" id="generalMaterialsInput" multiple accept=".pdf,.docx,.txt,.md,.csv,.json" style="display: none;">
+      </div>
+
+      <div class="alert alert-info d-flex align-items-center py-2 px-3 mt-3 mb-0 small">
+       <i class="bi bi-shield-check fs-5 me-2 text-primary"></i>
+       <div>
+        <strong>Cam kết bám sát nguyên bản tài liệu:</strong> Hệ thống trích xuất toàn bộ nội dung văn bản từ các tài liệu thầy/cô tải lên. Khi đồng bộ hoặc bấm <em>"Sinh YCCĐ bám sát Tài liệu"</em> ở Bản đặc tả, từng đơn vị kiến thức sẽ đối chiếu đúng bài học trong SGK/SGV để trích xuất chính xác yêu cầu cần đạt theo 3 mức độ (Nhận biết, Thông hiểu, Vận dụng) và ghi rõ nguồn minh chứng.
+       </div>
+      </div>
+     </div>
+
+     <div class="content-card">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+       <div>
+        <h5 class="card-title mb-1"><i class="bi bi-files me-2 text-primary"></i>Danh sách tài liệu minh chứng đã tải lên</h5>
+        <div class="small text-muted" id="generalMaterialsStatus">Chưa có tài liệu. Hãy tải lên file nguồn để xây dựng yêu cầu cần đạt chính xác.</div>
+       </div>
+       <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearAllGeneralMaterials()">
+        <i class="bi bi-trash3 me-1"></i>Xóa tất cả tài liệu
+       </button>
+      </div>
+      <div id="generalMaterialsList" class="d-flex flex-column gap-2"></div>
+     </div>
     </section><!-- Section 3: Specification Builder -->
     <section id="sectionSpecification" class="section">
      <div class="page-header">
-      <h1><i class="bi bi-list-check me-2"></i>Bản đặc tả đề kiểm tra</h1>
-      <p>Xây dựng bản đặc tả chi tiết theo yêu cầu cần đạt</p>
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+       <div>
+        <h1><i class="bi bi-list-check me-2"></i>Bản đặc tả đề kiểm tra</h1>
+        <p class="mb-0">Xây dựng bản đặc tả chi tiết theo yêu cầu cần đạt</p>
+       </div>
+       <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="badge bg-light text-secondary border py-2 px-2 session-autosave-badge"><i class="bi bi-hdd-check text-success me-1"></i>Tự động lưu</span>
+        <button type="button" class="btn btn-sm btn-outline-primary" onclick="showSection('projects')" title="Xem tất cả các lần thực hiện đã lưu">
+         <i class="bi bi-clock-history me-1"></i>Lịch sử: <strong class="active-session-name-text">Mặc định</strong>
+        </button>
+        <button type="button" class="btn btn-sm btn-success" onclick="saveCurrentWorkSession()" title="Cập nhật Bản đặc tả vào Lịch sử / Nhiệm vụ">
+         <i class="bi bi-floppy me-1"></i>Lưu vào Lịch sử
+        </button>
+       </div>
+      </div>
      </div>
      <div class="content-card">
       <div class="action-buttons">
-       <button class="btn btn-primary" onclick="syncFromMatrix()"> <i class="bi bi-arrow-repeat me-2"></i>Đồng bộ từ ma trận </button> <button class="btn btn-success" onclick="addSpecRow()"> <i class="bi bi-plus-circle me-2"></i>Thêm hàng </button> <button class="btn btn-outline-primary" onclick="saveSpecification()"> <i class="bi bi-save me-2"></i>Lưu bản đặc tả </button> <button class="btn btn-info text-white" onclick="printDocument('specification')"> <i class="bi bi-printer me-2"></i>In Bản đặc tả </button> <button type="button" class="btn btn-outline-secondary" onclick="formatAllRequirements()"> <i class="bi bi-text-paragraph me-2"></i>Chuẩn hóa trình bày </button>
+       <button class="btn btn-primary" onclick="syncFromMatrix()"> <i class="bi bi-arrow-repeat me-2"></i>Đồng bộ từ ma trận </button> <button class="btn btn-warning text-dark fw-semibold" onclick="applyMaterialsToSpecification(false)" title="Tự động trích xuất Yêu cầu cần đạt bám sát 100% nội dung SGK/SGV/Tài liệu đã tải lên"> <i class="bi bi-journal-check me-2"></i>Sinh YCCĐ bám sát Tài liệu </button> <button class="btn btn-success" onclick="addSpecRow()"> <i class="bi bi-plus-circle me-2"></i>Thêm hàng </button> <button class="btn btn-outline-primary" onclick="saveSpecification()"> <i class="bi bi-save me-2"></i>Lưu bản đặc tả </button> <button class="btn btn-info text-white" onclick="printDocument('specification')"> <i class="bi bi-printer me-2"></i>In Bản đặc tả </button> <button type="button" class="btn btn-outline-secondary" onclick="formatAllRequirements()"> <i class="bi bi-text-paragraph me-2"></i>Chuẩn hóa trình bày </button>
+      </div>
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 px-3 py-2 rounded border bg-light small" id="specDocumentsBar">
+       <div id="specDocumentsSourceBadge" class="text-secondary">
+        <i class="bi bi-folder2-open me-1 text-primary"></i>Chưa có tài liệu minh chứng. Hãy vào mục <strong>Tài liệu</strong> để tải lên SGK / SGV (PDF, DOCX, TXT).
+       </div>
+       <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" onclick="showSection('documents')">
+        <i class="bi bi-upload me-1"></i>Quản lý Tài liệu
+       </button>
       </div><!-- Dynamic Official Header Banner -->
       <div id="specOfficialHeaderBanner" class="official-export-header border rounded p-3 mb-3 bg-light"></div>
       <div class="matrix-table-container">
@@ -299,6 +415,9 @@
        <div class="d-flex align-items-center gap-2 flex-wrap">
         <span class="badge bg-light text-primary border py-2 px-3" id="qbTotalBadge"><i class="bi bi-collection me-1"></i>Tổng: 0 câu</span>
         <span class="badge bg-light text-success border py-2 px-3" id="qbLevelsBadge"><i class="bi bi-bar-chart me-1"></i>Biết: 0 | Hiểu: 0 | VD: 0</span>
+        <button type="button" class="btn btn-sm btn-outline-primary" onclick="showSection('projects')" title="Xem tất cả các lần thực hiện đã lưu">
+         <i class="bi bi-clock-history me-1"></i>Lịch sử: <strong class="active-session-name-text">Mặc định</strong>
+        </button>
        </div>
       </div>
      </div>
@@ -376,6 +495,9 @@
         <span class="badge bg-light text-primary border" id="examMatrixBadge"><i class="bi bi-grid-3x3 me-1"></i>Ma trận: Đã kết nối</span>
         <span class="badge bg-light text-success border" id="examSpecBadge"><i class="bi bi-list-check me-1"></i>Bản đặc tả: Sẵn sàng</span>
         <span class="badge bg-light text-info border" id="examMaterialsBadge"><i class="bi bi-book me-1"></i>SGK/SGV: Tích hợp</span>
+        <button type="button" class="btn btn-sm btn-outline-primary" onclick="showSection('projects')" title="Xem tất cả các lần thực hiện đã lưu">
+         <i class="bi bi-clock-history me-1"></i>Lịch sử: <strong class="active-session-name-text">Mặc định</strong>
+        </button>
        </div>
       </div>
      </div>
@@ -399,7 +521,10 @@
          <i class="bi bi-plus-circle me-1"></i>Thêm câu hỏi
         </button>
         <button type="button" class="btn btn-outline-success" onclick="saveQuestions()">
-         <i class="bi bi-save me-1"></i>Lưu đề thi
+         <i class="bi bi-save me-1"></i>Lưu đề thi vào Lịch sử
+        </button>
+        <button type="button" class="btn btn-outline-primary" onclick="showSection('projects')" title="Mở danh sách đề thi và nhiệm vụ đã lưu">
+         <i class="bi bi-clock-history me-1"></i>Xem đề đã lưu
         </button>
        </div>
       </div>
@@ -470,12 +595,22 @@
     </section><!-- Section 6: Review Outline -->
     <section id="sectionReview" class="section">
      <div class="page-header">
-      <h1><i class="bi bi-book me-2"></i>Đề cương ôn tập</h1>
-      <p>Tự động sinh đề cương ôn tập từ ma trận đề kiểm tra</p>
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+       <div>
+        <h1><i class="bi bi-book me-2"></i>Đề cương ôn tập</h1>
+        <p class="mb-0">Tự động sinh đề cương ôn tập từ ma trận đề kiểm tra</p>
+       </div>
+       <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="badge bg-light text-secondary border py-2 px-2 session-autosave-badge"><i class="bi bi-hdd-check text-success me-1"></i>Tự động lưu</span>
+        <button type="button" class="btn btn-sm btn-outline-primary" onclick="showSection('projects')" title="Xem tất cả các lần thực hiện đã lưu">
+         <i class="bi bi-clock-history me-1"></i>Lịch sử: <strong class="active-session-name-text">Mặc định</strong>
+        </button>
+       </div>
+      </div>
      </div>
      <div class="content-card">
       <div class="action-buttons">
-       <button class="btn btn-primary" onclick="generateReviewOutline()"> <i class="bi bi-wand2 me-2"></i>Sinh đề cương </button> <button class="btn btn-success" onclick="saveReviewOutline()"> <i class="bi bi-save me-2"></i>Lưu đề cương </button>
+       <button class="btn btn-primary" onclick="generateReviewOutline()"> <i class="bi bi-wand2 me-2"></i>Sinh đề cương </button> <button class="btn btn-success" onclick="saveReviewOutline()"> <i class="bi bi-save me-2"></i>Lưu đề cương vào Lịch sử </button>
       </div>
       <div id="reviewOutlineContainer">
        <!-- Review outline will be displayed here -->
@@ -587,32 +722,71 @@
        </div>
       </div>
      </div>
-    </section><!-- Section 9: Project Management -->
+    </section><!-- Section 9: Work History & Multi-Session Management -->
     <section id="sectionProjects" class="section">
      <div class="page-header">
-      <h1><i class="bi bi-folder me-2"></i>Quản lý dự án</h1>
-      <p>Lưu, tải và quản lý các dự án tạo đề của bạn</p>
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+       <div>
+        <h1><i class="bi bi-clock-history me-2"></i>Lịch sử &amp; Lưu trữ các lần thực hiện</h1>
+        <p class="mb-0">Lưu toàn bộ dữ liệu của từng lần làm việc (Thông tin chung, Ma trận đề, Ngân hàng câu hỏi, Bản đặc tả, Đề minh họa, Đề cương ôn tập) để xem lại và làm tiếp bất cứ lúc nào</p>
+       </div>
+       <button type="button" class="btn btn-primary fw-semibold" onclick="startNewWorkSession()">
+        <i class="bi bi-plus-circle me-2"></i>Lưu phiên cũ &amp; Tạo nhiệm vụ mới
+       </button>
+      </div>
      </div>
-     <div class="row">
-      <div class="col-md-6">
-       <div class="content-card">
-        <h5 class="card-title"><i class="bi bi-floppy-disk"></i> Lưu dự án</h5>
-        <div class="mb-3">
-         <label class="form-label">Tên dự án <span class="text-danger">*</span></label> <input type="text" class="form-control" id="projectName" placeholder="VD: Đề Toán 10 HK1 2024">
-        </div>
-        <div class="mb-3">
-         <label class="form-label">Mô tả dự án</label> <textarea class="form-control" id="projectDesc" rows="3" placeholder="Mô tả ngắn về dự án..."></textarea>
-        </div><button class="btn btn-success w-100" onclick="saveProject()"> <i class="bi bi-save me-2"></i>Lưu dự án </button>
+     <div class="content-card mb-4 border-start border-4 border-primary">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+       <div>
+        <span class="badge bg-primary mb-2"><i class="bi bi-play-circle me-1"></i>NHIỆM VỤ ĐANG THỰC HIỆN</span>
+        <h5 class="mb-1 fw-bold" id="currentSessionSummaryTitle">Nhiệm vụ hiện tại</h5>
+        <div class="text-muted small mb-2" id="currentSessionSummaryMeta">Đang đồng bộ tự động vào trình duyệt...</div>
+        <div class="d-flex flex-wrap gap-2" id="currentSessionBadges"></div>
+       </div>
+       <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-success" onclick="saveCurrentWorkSession()">
+         <i class="bi bi-floppy-fill me-1"></i>Lưu / Cập nhật vào lịch sử
+        </button>
+        <button type="button" class="btn btn-outline-primary" onclick="exportSystemFile()">
+         <i class="bi bi-download me-1"></i>Tải file sao lưu (.cv7991)
+        </button>
        </div>
       </div>
-      <div class="col-md-6">
-       <div class="content-card">
-        <h5 class="card-title"><i class="bi bi-download"></i> Tải dự án</h5>
-        <div id="projectsList" class="list-group">
-         <!-- Saved projects will appear here -->
+     </div>
+     <div class="row">
+      <div class="col-lg-4 mb-4">
+       <div class="content-card h-100">
+        <h5 class="card-title"><i class="bi bi-floppy-disk"></i> Lưu thành lần thực hiện riêng</h5>
+        <p class="small text-muted">Đặt tên rõ ràng để dễ tìm lại sau này (nếu để trống hệ thống sẽ tự đặt theo Kỳ kiểm tra - Môn - Lớp).</p>
+        <div class="mb-3">
+         <label class="form-label" for="projectName">Tên nhiệm vụ / lần thực hiện <span class="text-danger">*</span></label>
+         <input type="text" class="form-control" id="projectName" placeholder="VD: Tin học 10 - Giữa kỳ I (Đề A)">
         </div>
-        <div class="mt-3">
-         <button class="btn btn-outline-danger w-100" onclick="clearAllProjects()"> <i class="bi bi-trash me-2"></i>Xóa tất cả dự án </button>
+        <div class="mb-3">
+         <label class="form-label" for="projectDesc">Ghi chú thêm</label>
+         <textarea class="form-control" id="projectDesc" rows="3" placeholder="VD: Đã nạp 20 câu bài 1-4, hoàn chỉnh đề minh họa..."></textarea>
+        </div>
+        <button type="button" class="btn btn-success w-100 mb-2" onclick="saveProject()">
+         <i class="bi bi-save me-2"></i>Lưu mới vào Lịch sử
+        </button>
+        <button type="button" class="btn btn-outline-primary w-100" onclick="startNewWorkSession()">
+         <i class="bi bi-file-earmark-plus me-2"></i>Cất phiên này &amp; Bắt đầu nhiệm vụ mới
+        </button>
+       </div>
+      </div>
+      <div class="col-lg-8 mb-4">
+       <div class="content-card h-100">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+         <h5 class="card-title mb-0"><i class="bi bi-archive"></i> Danh sách các lần thực hiện đã lưu (<span id="savedSessionsCount">0</span>)</h5>
+         <div class="d-flex align-items-center gap-2">
+          <input type="search" class="form-control form-control-sm" id="sessionSearchInput" placeholder="Tìm theo tên, môn, lớp..." oninput="renderProjectsList()" style="width: 210px;">
+          <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearAllProjects()" title="Xóa tất cả lịch sử">
+           <i class="bi bi-trash me-1"></i>Xóa tất cả
+          </button>
+         </div>
+        </div>
+        <div id="projectsList" class="d-flex flex-column gap-3">
+         <!-- Saved work sessions will appear here -->
         </div>
        </div>
       </div>
