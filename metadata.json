@@ -1,0 +1,6 @@
+{
+  "name": "Tạo Đề Kiểm Tra CV 7991",
+  "description": "Hệ thống xây dựng ma trận, bản đặc tả và đề kiểm tra định kỳ theo chuẩn Công văn 7991/BGDĐT-GDTrH",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

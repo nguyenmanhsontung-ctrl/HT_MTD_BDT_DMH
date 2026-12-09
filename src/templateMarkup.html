@@ -1,0 +1,691 @@
+<div class="app-container">
+   <!-- Loading Spinner -->
+   <div class="loading-spinner" id="loadingSpinner">
+    <div class="spinner"></div>
+    <p class="mt-3 text-muted">Đang xử lý...</p>
+   </div><!-- Toast Container -->
+   <div class="toast-container" id="toastContainer"></div><!-- Sidebar -->
+   <nav class="sidebar">
+    <div class="sidebar-brand">
+     <i class="bi bi-book-half"></i> <span>CV 7991/BGDĐT</span> <small class="d-block mt-1" style="font-size: 0.75rem; opacity: 0.8;">Công cụ tạo đề kiểm tra</small>
+    </div>
+    <ul class="nav flex-column sidebar-nav">
+     <li class="nav-item"><a class="nav-link active" href="#" data-section="general" onclick="showSection('general')"> <i class="bi bi-info-circle"></i> <span>Thông tin chung</span> </a></li>
+     <li class="nav-item"><a class="nav-link" href="#" data-section="matrix" onclick="showSection('matrix')"> <i class="bi bi-grid-3x3"></i> <span>Ma trận đề</span> </a></li>
+     <li class="nav-item"><a class="nav-link" href="#" data-section="materials" onclick="showSection('materials')"> <i class="bi bi-database-check"></i> <span>Ngân hàng câu hỏi</span> </a></li>
+     <li class="nav-item"><a class="nav-link" href="#" data-section="specification" onclick="showSection('specification')"> <i class="bi bi-list-check"></i> <span>Bản đặc tả</span> </a></li>
+     <li class="nav-item"><a class="nav-link" href="#" data-section="questions" onclick="showSection('questions')"> <i class="bi bi-question-circle"></i> <span>Sinh đề minh họa</span> </a></li>
+     <li class="nav-item"><a class="nav-link" href="#" data-section="review" onclick="showSection('review')"> <i class="bi bi-book"></i> <span>Đề cương ôn tập</span> </a></li>
+     <li class="nav-item"><a class="nav-link" href="#" data-section="export" onclick="showSection('export')"> <i class="bi bi-download"></i> <span>Xuất tài liệu</span> </a></li>
+     <li class="nav-item"><a class="nav-link" href="#" data-section="automation" onclick="showSection('automation')"> <i class="bi bi-lightning-fill"></i> <span>Smart Automation</span> </a></li>
+    </ul>
+    <div class="mt-auto pt-4" style="border-top: 1px solid rgba(255,255,255,0.2);">
+     <small class="text-white-50 d-block px-3"> Phiên bản 1.0<br>
+       © 2024 - Offline Edition </small>
+    </div>
+   </nav><!-- Main Content -->
+   <main class="main-content">
+    <!-- Section 1: General Information -->
+    <section id="sectionGeneral" class="section active">
+     <div class="page-header">
+      <h1><i class="bi bi-info-circle me-2"></i>Thông tin chung <span id="autoSaveBadge" class="badge bg-light text-secondary border fw-normal fs-6 ms-2"><i class="bi bi-cloud-check text-success me-1"></i>Tự động lưu vào trình duyệt</span></h1>
+      <p>Nhập thông tin cơ bản về đề kiểm tra và giáo viên</p>
+     </div>
+     <div class="content-card">
+      <h5 class="card-title"><i class="bi bi-building"></i> Thông tin đơn vị</h5>
+      <form id="generalInfoForm">
+       <div class="row g-3">
+        <div class="col-md-6">
+         <label class="form-label">Sở Giáo dục và Đào tạo <span class="text-danger">*</span></label> <input type="text" class="form-control" id="soDucdao" placeholder="VD: Sở GD&amp;ĐT Thành phố Hồ Chí Minh" required>
+        </div>
+        <div class="col-md-6">
+         <label class="form-label">Trường <span class="text-danger">*</span></label> <input type="text" class="form-control" id="truong" placeholder="VD: THPT Nguyễn Huệ" required>
+        </div>
+        <div class="col-md-6">
+         <label class="form-label">Họ và tên giáo viên <span class="text-danger">*</span></label> <input type="text" class="form-control" id="tenGiaoVien" placeholder="VD: Nguyễn Văn A" required>
+        </div>
+        <div class="col-md-6">
+         <label class="form-label" for="chuKyGiaoVien">Ảnh chữ ký giáo viên</label> <input type="file" class="form-control" id="chuKyGiaoVien" accept="image/png,image/jpeg,image/jpg"> <small class="text-muted">Nên dùng ảnh PNG nền trong suốt.</small>
+         <div id="signatureUploadPreview" class="signature-upload-preview mt-2"></div>
+        </div>
+        <div class="col-md-6">
+         <label class="form-label">Môn học <span class="text-danger">*</span></label> <select class="form-select" id="monHoc" required> <option value="">-- Chọn môn học --</option> <option value="Toán">Toán</option> <option value="Ngữ văn">Ngữ văn</option> <option value="Tiếng Anh">Tiếng Anh</option> <option value="Vật lý">Vật lý</option> <option value="Hóa học">Hóa học</option> <option value="Sinh học">Sinh học</option> <option value="Lịch sử">Lịch sử</option> <option value="Địa lý">Địa lý</option> <option value="GDCD">GDCD</option> <option value="Tin học">Tin học</option> <option value="Công nghệ">Công nghệ</option> <option value="Giáo dục thể chất">Giáo dục thể chất</option> <option value="Âm nhạc">Âm nhạc</option> <option value="Mỹ thuật">Mỹ thuật</option> <option value="Khác">Khác</option> </select>
+        </div>
+        <div class="col-md-4">
+         <label class="form-label">Khối lớp <span class="text-danger">*</span></label> <select class="form-select" id="khoiLop" required> <option value="">-- Chọn khối --</option> <option value="10">Lớp 10</option> <option value="11">Lớp 11</option> <option value="12">Lớp 12</option> </select>
+        </div>
+        <div class="col-md-4">
+         <label class="form-label">Năm học <span class="text-danger">*</span></label> <input type="text" class="form-control" id="namHoc" placeholder="VD: 2024-2025" required>
+        </div>
+        <div class="col-md-4">
+         <label class="form-label">Thời gian làm bài <span class="text-danger">*</span></label> <select class="form-select" id="thoiGian" required> <option value="">-- Chọn thời gian --</option> <option value="15">15 phút</option> <option value="45">45 phút</option> <option value="60">60 phút</option> <option value="90">90 phút</option> <option value="120">120 phút</option> <option value="150">150 phút</option> </select>
+        </div>
+        <div class="col-md-6">
+         <label class="form-label">Kỳ kiểm tra <span class="text-danger">*</span></label> <select class="form-select" id="kyKiemTra" required> <option value="">-- Chọn kỳ kiểm tra --</option> <option value="Kiểm tra đánh giá giữa kỳ I">Kiểm tra đánh giá giữa kỳ I</option> <option value="Kiểm tra đánh giá cuối kỳ I">Kiểm tra đánh giá cuối kỳ I</option> <option value="Kiểm tra đánh giá giữa kỳ II">Kiểm tra đánh giá giữa kỳ II</option> <option value="Kiểm tra đánh giá cuối kỳ II">Kiểm tra đánh giá cuối kỳ II</option> <option value="Kiểm tra thường xuyên">Kiểm tra thường xuyên</option> <option value="Kiểm tra định kỳ">Kiểm tra định kỳ</option> </select>
+        </div>
+        <div class="col-md-6">
+         <label class="form-label">Học kỳ</label> <select class="form-select" id="hocKy"> <option value="I">Học kỳ I</option> <option value="II">Học kỳ II</option> </select>
+        </div>
+       </div>
+       <div class="mt-4">
+        <button type="submit" class="btn btn-primary"> <i class="bi bi-save me-2"></i>Lưu thông tin </button> <button type="button" class="btn btn-outline-secondary ms-2" onclick="clearGeneralInfo()"> <i class="bi bi-x-circle me-2"></i>Xóa form </button>
+       </div>
+      </form>
+     </div>
+     <div class="content-card">
+      <h5 class="card-title"><i class="bi bi-bookmark-star"></i> Mẫu nội dung đã lưu</h5>
+      <p class="text-muted">Lưu toàn bộ thông tin chung, ma trận và bản đặc tả hiện tại để dùng lại nhanh cho lần sau.</p>
+      <div class="row g-2 align-items-end">
+       <div class="col-md-8">
+        <label class="form-label" for="templateName">Tên mẫu</label> <input type="text" class="form-control" id="templateName" placeholder="VD: Toán 10 - Giữa kỳ I">
+       </div>
+       <div class="col-md-4 d-grid">
+        <button type="button" class="btn btn-primary" onclick="saveCurrentTemplate()"><i class="bi bi-bookmark-plus me-2"></i>Lưu mẫu hiện tại</button>
+       </div>
+      </div>
+      <div class="row g-2 mt-2 align-items-end">
+       <div class="col-md-8">
+        <label class="form-label" for="templateSelect">Chọn mẫu đã lưu</label> <select class="form-select" id="templateSelect"> <option value="">-- Chọn mẫu để tiếp tục --</option> </select>
+       </div>
+       <div class="col-md-4 d-flex gap-2">
+        <button type="button" class="btn btn-success flex-grow-1" onclick="loadSelectedTemplate()"><i class="bi bi-folder2-open me-2"></i>Mở mẫu</button> <button type="button" class="btn btn-outline-danger" onclick="deleteSelectedTemplate()" aria-label="Xóa mẫu đang chọn"><i class="bi bi-trash"></i></button>
+       </div>
+      </div>
+      <div id="templateStatus" class="small text-muted mt-2" aria-live="polite"></div>
+      <div class="border-top mt-3 pt-3">
+       <div class="row g-2 align-items-end">
+        <div class="col-md-7"><label class="form-label mb-1" for="systemFileName">Tên file hệ thống</label> <input type="text" class="form-control" id="systemFileName" value="" placeholder="Tự động: Kỳ_Môn_Khối_GiáoViên">
+        </div>
+        <div class="col-md-5 d-flex flex-wrap gap-2"><button type="button" class="btn btn-primary" onclick="exportSystemFile()"><i class="bi bi-file-earmark-arrow-down me-2"></i>Chọn nơi lưu file / Tải về máy</button> <button type="button" class="btn btn-outline-success" onclick="document.getElementById('systemFileInput').click()"><i class="bi bi-file-earmark-arrow-up me-2"></i>Nạp file hệ thống</button> <input type="file" id="systemFileInput" accept=".cv7991,.json,application/json" onchange="applyImportedSystemFile(this.files[0])" hidden>
+        </div>
+       </div><small class="text-muted d-block mt-2">Bấm <strong>Chọn nơi lưu file / Tải về máy</strong> để tải file sao lưu (.cv7991) về máy tính của bạn. File sẽ được lưu trong mục Tải xuống (Downloads).</small>
+       <div class="alert alert-success d-flex align-items-center py-2 px-3 mt-3 mb-0" role="alert">
+        <i class="bi bi-shield-check fs-4 me-2 text-success"></i>
+        <div class="small">
+         <strong>Bảo toàn dữ liệu tự động:</strong> Toàn bộ dữ liệu bạn nhập được hệ thống tự động lưu vào trình duyệt. Khi bạn tải lại trang hoặc mở lại hệ thống, mọi thông tin đều được tự động khôi phục nguyên vẹn.
+        </div>
+       </div>
+      </div>
+     </div><!-- Summary Card -->
+     <div class="content-card" id="generalSummary" style="display: none;">
+      <h5 class="card-title"><i class="bi bi-clipboard-check"></i> Tóm tắt thông tin đã lưu</h5>
+      <div id="summaryContent"></div>
+     </div>
+    </section><!-- Section 2: Matrix Builder -->
+    <section id="sectionMatrix" class="section">
+     <div class="page-header">
+      <h1><i class="bi bi-grid-3x3 me-2"></i>Ma trận đề kiểm tra</h1>
+      <p>Xây dựng ma trận đề theo cấu trúc Công văn 7991/BGDĐT-GDTrH</p>
+     </div>
+     <div class="content-card">
+      <div class="action-buttons">
+       <button class="btn btn-primary" onclick="addTopic()"> <i class="bi bi-plus-circle me-2"></i>Thêm chủ đề </button> <button class="btn btn-success" onclick="calculateMatrix()"> <i class="bi bi-calculator me-2"></i>Tính toán lại </button> <button class="btn btn-outline-primary" onclick="saveMatrix()"> <i class="bi bi-save me-2"></i>Lưu ma trận </button> <button class="btn btn-info text-white" onclick="printDocument('matrix')"> <i class="bi bi-printer me-2"></i>In Ma trận đề </button> <button class="btn btn-outline-danger" onclick="resetMatrix()"> <i class="bi bi-arrow-counterclockwise me-2"></i>Đặt lại </button>
+      </div><!-- Dynamic Official Header Banner -->
+      <div id="matrixOfficialHeaderBanner" class="official-export-header border rounded p-3 mb-3 bg-light"></div><!-- Score Distribution Info -->
+      <div class="alert alert-info mb-3">
+       <i class="bi bi-info-circle me-2"></i> <strong>Phân bố điểm tiêu chuẩn:</strong> Trắc nghiệm nhiều lựa chọn: 30% | Đúng-Sai: 20% | Trả lời ngắn: 20% | Tự luận: 30%
+      </div>
+      <div class="matrix-table-container">
+       <table class="matrix-table" id="matrixTable">
+        <thead>
+         <!-- Row 1 -->
+         <tr>
+          <th rowspan="4" style="width: 40px;">TT</th>
+          <th rowspan="4" style="min-width: 120px;">Chủ đề/<br>
+            Chương</th>
+          <th rowspan="4" style="min-width: 150px;">Nội dung/<br>
+            đơn vị kiến thức</th>
+          <th colspan="12">Mức độ đánh giá</th>
+          <th rowspan="4" style="width: 60px;">Tổng</th>
+          <th rowspan="4" style="width: 80px;">Điểm &amp;<br>
+            Tỉ lệ %</th>
+          <th rowspan="4" style="min-width: 100px;">Tóm tắt<br>
+            Mức độ</th>
+         </tr><!-- Row 2 -->
+         <tr>
+          <th colspan="9">TNKQ</th>
+          <th colspan="3">Tự luận</th>
+         </tr><!-- Row 3 -->
+         <tr>
+          <th colspan="3">Nhiều lựa chọn</th>
+          <th colspan="3">Đúng – Sai</th>
+          <th colspan="3">Trả lời ngắn</th>
+          <th rowspan="2">Biết</th>
+          <th rowspan="2">Hiểu</th>
+          <th rowspan="2">Vận dụng</th>
+         </tr><!-- Row 4 -->
+         <tr>
+          <th>Biết</th>
+          <th>Hiểu</th>
+          <th>VD</th>
+          <th>Biết</th>
+          <th>Hiểu</th>
+          <th>VD</th>
+          <th>Biết</th>
+          <th>Hiểu</th>
+          <th>VD</th>
+         </tr>
+        </thead>
+        <tbody id="matrixBody">
+         <!-- Dynamic rows will be added here -->
+        </tbody>
+        <tfoot>
+         <tr class="total-row">
+          <td colspan="3"><strong>Tổng số câu</strong></td>
+          <td id="totalMC1">0</td>
+          <td id="totalMC2">0</td>
+          <td id="totalMC3">0</td>
+          <td id="totalTF1">0</td>
+          <td id="totalTF2">0</td>
+          <td id="totalTF3">0</td>
+          <td id="totalSA1">0</td>
+          <td id="totalSA2">0</td>
+          <td id="totalSA3">0</td>
+          <td id="totalE1">0</td>
+          <td id="totalE2">0</td>
+          <td id="totalE3">0</td>
+          <td id="grandTotal">0</td>
+          <td colspan="2" style="text-align: center;"><strong id="totalScoreDisplay">0.00 điểm</strong></td>
+         </tr>
+         <tr class="total-row">
+          <td colspan="3"><strong>Tổng số điểm</strong></td>
+          <td colspan="3" id="totalScoreMC">0</td>
+          <td colspan="3" id="totalScoreTF">0</td>
+          <td colspan="3" id="totalScoreSA">0</td>
+          <td colspan="3" id="totalScoreE">0</td>
+          <td id="grandTotalScore">10</td>
+          <td colspan="2" style="text-align: center;"><strong>100%</strong></td>
+         </tr>
+         <tr class="total-row">
+          <td colspan="3"><strong>Tỉ lệ % theo loại</strong></td>
+          <td colspan="3" id="percentMC">30%</td>
+          <td colspan="3" id="percentTF">20%</td>
+          <td colspan="3" id="percentSA">20%</td>
+          <td colspan="3" id="percentE">30%</td>
+          <td colspan="2" style="text-align: center;">100%</td>
+         </tr>
+        </tfoot>
+       </table>
+      </div>
+     </div><!-- Matrix Statistics -->
+     <div class="row">
+      <div class="col-md-3">
+       <div class="stats-card">
+        <h3 id="statsTotalQuestions">0</h3>
+        <p>Tổng số câu hỏi</p>
+       </div>
+      </div>
+      <div class="col-md-3">
+       <div class="stats-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+        <h3 id="statsTotalTopics">0</h3>
+        <p>Số chủ đề</p>
+       </div>
+      </div>
+      <div class="col-md-3">
+       <div class="stats-card" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+        <h3 id="statsTotalKnowledge">0</h3>
+        <p>Đơn vị kiến thức</p>
+       </div>
+      </div>
+      <div class="col-md-3">
+       <div class="stats-card" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+        <h3 id="statsTotalScore">10</h3>
+        <p>Tổng điểm</p>
+       </div>
+      </div>
+     </div>
+    </section><!-- Section 3: Specification Builder -->
+    <section id="sectionSpecification" class="section">
+     <div class="page-header">
+      <h1><i class="bi bi-list-check me-2"></i>Bản đặc tả đề kiểm tra</h1>
+      <p>Xây dựng bản đặc tả chi tiết theo yêu cầu cần đạt</p>
+     </div>
+     <div class="content-card">
+      <div class="action-buttons">
+       <button class="btn btn-primary" onclick="syncFromMatrix()"> <i class="bi bi-arrow-repeat me-2"></i>Đồng bộ từ ma trận </button> <button class="btn btn-success" onclick="addSpecRow()"> <i class="bi bi-plus-circle me-2"></i>Thêm hàng </button> <button class="btn btn-outline-primary" onclick="saveSpecification()"> <i class="bi bi-save me-2"></i>Lưu bản đặc tả </button> <button class="btn btn-info text-white" onclick="printDocument('specification')"> <i class="bi bi-printer me-2"></i>In Bản đặc tả </button> <button type="button" class="btn btn-outline-secondary" onclick="formatAllRequirements()"> <i class="bi bi-text-paragraph me-2"></i>Chuẩn hóa trình bày </button>
+      </div><!-- Dynamic Official Header Banner -->
+      <div id="specOfficialHeaderBanner" class="official-export-header border rounded p-3 mb-3 bg-light"></div>
+      <div class="matrix-table-container">
+       <table class="spec-table" id="specTable">
+        <thead>
+         <!-- Row 1 -->
+         <tr>
+          <th rowspan="4" style="width: 40px;">TT</th>
+          <th rowspan="4" style="min-width: 120px;">Chủ đề/<br>
+            Chương</th>
+          <th rowspan="4" style="min-width: 150px;">Nội dung/<br>
+            đơn vị kiến thức</th>
+          <th rowspan="4" style="min-width: 200px;">Yêu cầu cần đạt</th>
+          <th colspan="12">Số câu hỏi ở các mức độ đánh giá</th>
+         </tr><!-- Row 2 -->
+         <tr>
+          <th colspan="9">TNKQ</th>
+          <th colspan="3">Tự luận</th>
+         </tr><!-- Row 3 -->
+         <tr>
+          <th colspan="3">Nhiều lựa chọn</th>
+          <th colspan="3">Đúng – Sai</th>
+          <th colspan="3">Trả lời ngắn</th>
+          <th rowspan="2">Biết</th>
+          <th rowspan="2">Hiểu</th>
+          <th rowspan="2">VD</th>
+         </tr><!-- Row 4 -->
+         <tr>
+          <th>Biết</th>
+          <th>Hiểu</th>
+          <th>VD</th>
+          <th>Biết</th>
+          <th>Hiểu</th>
+          <th>VD</th>
+          <th>Biết</th>
+          <th>Hiểu</th>
+          <th>VD</th>
+         </tr>
+        </thead>
+        <tbody id="specBody">
+         <!-- Dynamic rows will be added here -->
+        </tbody>
+       </table>
+      </div>
+     </div>
+    </section><!-- Section 4: Question Bank (Ngân hàng câu hỏi theo Chủ đề / Bài học) -->
+    <section id="sectionMaterials" class="section">
+     <div class="page-header">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+       <div>
+        <h1><i class="bi bi-database-fill-gear me-2"></i>Ngân hàng câu hỏi theo Chủ đề / Bài học</h1>
+        <p class="mb-0">Quản lý và nạp câu hỏi từ file PDF, Word (.docx) theo từng Chủ đề / Nội dung bài học (đồng bộ tự động từ Ma trận đề)</p>
+       </div>
+       <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="badge bg-light text-primary border py-2 px-3" id="qbTotalBadge"><i class="bi bi-collection me-1"></i>Tổng: 0 câu</span>
+        <span class="badge bg-light text-success border py-2 px-3" id="qbLevelsBadge"><i class="bi bi-bar-chart me-1"></i>Biết: 0 | Hiểu: 0 | VD: 0</span>
+       </div>
+      </div>
+     </div>
+
+     <!-- Top Action Bar & Stat summary -->
+     <div class="content-card mb-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+       <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-primary px-3 py-2 fw-semibold shadow-sm" onclick="syncQuestionBankFromMatrix()">
+         <i class="bi bi-arrow-repeat me-2"></i>Đồng bộ từ Ma trận đề
+        </button>
+        <button type="button" class="btn btn-outline-primary px-3 py-2" onclick="document.getElementById('qbGeneralFileInput').click()">
+         <i class="bi bi-file-earmark-arrow-up me-2"></i>Nạp file câu hỏi (PDF / Word .docx)
+        </button>
+        <input type="file" id="qbGeneralFileInput" multiple accept=".pdf,.docx,.txt" onchange="handleGeneralQuestionFileUpload(event)" style="display: none;">
+        <button type="button" class="btn btn-outline-success px-3 py-2" onclick="openAddQuestionModal()">
+         <i class="bi bi-plus-circle me-1"></i>Thêm câu hỏi thủ công
+        </button>
+        <button type="button" class="btn btn-outline-danger px-3 py-2" onclick="clearAllQuestionBank()" title="Xóa toàn bộ câu hỏi và file trong tất cả các bài học">
+         <i class="bi bi-trash3-fill me-1"></i>Xóa toàn bộ Ngân hàng
+        </button>
+       </div>
+       <div>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleAllQuestionBankTopics()">
+         <i class="bi bi-arrows-expand me-1"></i>Thu gọn / Mở rộng tất cả
+        </button>
+       </div>
+      </div>
+
+      <!-- Live Category Breakdown Badges -->
+      <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
+       <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 py-2 px-3" id="qbPart1CountBadge">
+        <i class="bi bi-ui-checks me-1"></i>Phần I (Nhiều lựa chọn): 0 câu
+       </span>
+       <span class="badge bg-warning bg-opacity-10 text-dark border border-warning border-opacity-25 py-2 px-3" id="qbPart2CountBadge">
+        <i class="bi bi-check2-square me-1"></i>Phần II (Đúng - Sai): 0 câu
+       </span>
+       <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 py-2 px-3" id="qbPart3CountBadge">
+        <i class="bi bi-pencil-square me-1"></i>Phần III (Tự luận): 0 câu
+       </span>
+      </div>
+
+      <!-- Explanatory note -->
+      <div class="alert alert-info mt-3 mb-0 py-2 small d-flex align-items-center">
+       <i class="bi bi-info-circle-fill me-2 fs-5 text-primary"></i>
+       <div>
+        <strong>Nguyên tắc sinh đề minh họa thông minh:</strong> Khi bấm <em>"Sinh Đề Minh Họa Chuẩn CV 7991"</em>, hệ thống sẽ căn cứ chính xác số lượng câu hỏi và mức độ (Biết / Hiểu / Vận dụng) trong <strong>Ma trận đề</strong> và <strong>Bản đặc tả</strong> để tự động trích xuất đúng số câu từ <strong>Ngân hàng câu hỏi</strong> của từng bài học tương ứng, kèm đáp án và bản giải thích chi tiết có căn cứ SGK/SGV.
+       </div>
+      </div>
+     </div>
+
+     <!-- Question Bank Structure Container -->
+     <div class="content-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+       <h5 class="card-title mb-0"><i class="bi bi-folder-check me-2"></i>Danh mục Ngân hàng câu hỏi theo Chủ đề / Bài học</h5>
+       <span class="badge bg-light text-secondary border" id="qbSyncHint"><i class="bi bi-link-45deg me-1"></i>Đã kết nối với Ma trận đề</span>
+      </div>
+      <div id="questionBankContainer" class="qb-structure">
+       <div class="alert alert-info text-center py-4">
+        <i class="bi bi-info-circle fs-3 text-primary d-block mb-2"></i>
+        <strong>Chưa đồng bộ danh mục câu hỏi từ Ma trận đề!</strong><br>
+        Bấm nút <strong>"Đồng bộ từ Ma trận đề"</strong> ở trên để khởi tạo ngân hàng câu hỏi theo đúng các bài học của bạn.
+       </div>
+      </div>
+     </div>
+    </section><!-- Section 5: Question Generation -->
+    <section id="sectionQuestions" class="section">
+     <div class="page-header">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+       <div>
+        <h1><i class="bi bi-file-earmark-check me-2"></i>Sinh đề minh họa chuẩn Công văn 7991</h1>
+        <p class="mb-0">Căn cứ Ma trận đề, Bản đặc tả và Tài liệu Sách giáo khoa / Sách giáo viên</p>
+       </div>
+       <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="badge bg-light text-primary border" id="examMatrixBadge"><i class="bi bi-grid-3x3 me-1"></i>Ma trận: Đã kết nối</span>
+        <span class="badge bg-light text-success border" id="examSpecBadge"><i class="bi bi-list-check me-1"></i>Bản đặc tả: Sẵn sàng</span>
+        <span class="badge bg-light text-info border" id="examMaterialsBadge"><i class="bi bi-book me-1"></i>SGK/SGV: Tích hợp</span>
+       </div>
+      </div>
+     </div>
+
+     <!-- Top Action Bar -->
+     <div class="content-card mb-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+       <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-primary px-3 py-2 fw-semibold shadow-sm" onclick="generateOfficialSampleExam()">
+         <i class="bi bi-lightning-charge-fill me-2"></i>Sinh Đề Minh Họa Chuẩn CV 7991
+        </button>
+        <button type="button" class="btn btn-success px-3 py-2" onclick="exportSampleExamWord()">
+         <i class="bi bi-file-earmark-word me-2"></i>Xuất Đề Word (.docx)
+        </button>
+        <button type="button" class="btn btn-outline-primary px-3 py-2" onclick="printSampleExam()">
+         <i class="bi bi-printer me-2"></i>In / Lưu PDF
+        </button>
+       </div>
+       <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-secondary" onclick="addQuestionManually()">
+         <i class="bi bi-plus-circle me-1"></i>Thêm câu hỏi
+        </button>
+        <button type="button" class="btn btn-outline-success" onclick="saveQuestions()">
+         <i class="bi bi-save me-1"></i>Lưu đề thi
+        </button>
+       </div>
+      </div>
+      <div class="alert alert-info mt-3 mb-0 py-2 small d-flex align-items-center">
+       <i class="bi bi-info-circle-fill me-2 fs-5 text-primary"></i>
+       <div>
+        <strong>Quy định cấu trúc CV 7991:</strong> Đề minh họa gồm 3 phần (Phần I: Trắc nghiệm 4 lựa chọn; Phần II: Trắc nghiệm Đúng - Sai 4 lệnh hỏi; Phần III: Tự luận). Tiêu đề đề thi đồng bộ chuẩn với Ma trận và Bản đặc tả, cuối đề có chữ ký giáo viên, kèm Bảng đáp án chấm và Bản giải thích chi tiết có trích dẫn rõ nguồn SGK/SGV.
+       </div>
+      </div>
+     </div>
+
+     <!-- Sub Navigation Tabs -->
+     <div class="content-card p-0 mb-4 overflow-hidden">
+      <ul class="nav nav-tabs exam-nav-tabs px-3 pt-3 bg-light border-bottom" role="tablist">
+       <li class="nav-item">
+        <a class="nav-link active" id="tabExamPaper" href="javascript:void(0)" onclick="switchExamTab('paper')">
+         <i class="bi bi-file-earmark-word me-1 text-primary"></i>Bản xem trước bố cục Word (.docx)
+        </a>
+       </li>
+       <li class="nav-item">
+        <a class="nav-link" id="tabExamAnswers" href="javascript:void(0)" onclick="switchExamTab('answers')">
+         <i class="bi bi-clipboard2-check me-1"></i>Đáp án &amp; Bản giải thích chi tiết
+        </a>
+       </li>
+       <li class="nav-item">
+        <a class="nav-link" id="tabExamManager" href="javascript:void(0)" onclick="switchExamTab('manager')">
+         <i class="bi bi-sliders me-1"></i>Quản lý &amp; Chỉnh sửa từng câu
+        </a>
+       </li>
+      </ul>
+
+      <!-- View 1: Authentic Exam Paper -->
+      <div id="examPaperContainer" class="p-4">
+       <div id="examPaperContent">
+        <!-- Rendered Exam Sheet will be placed here -->
+       </div>
+      </div>
+
+      <!-- View 2: Answer Keys & Detailed Explanations -->
+      <div id="examAnswersContainer" class="p-4" style="display: none;">
+       <div id="examAnswersContent">
+        <!-- Rendered Answer Keys and Explanations will be placed here -->
+       </div>
+      </div>
+
+      <!-- View 3: Questions Manager & Editor -->
+      <div id="examManagerContainer" class="p-4" style="display: none;">
+       <div class="matrix-table-container">
+        <table class="spec-table" id="questionsTable">
+         <thead>
+          <tr>
+           <th style="width: 50px;">TT</th>
+           <th style="min-width: 110px;">Phần / Loại</th>
+           <th style="min-width: 110px;">Mức độ</th>
+           <th style="min-width: 140px;">Bài học</th>
+           <th>Nội dung câu hỏi / Tình huống</th>
+           <th style="min-width: 140px;">Đáp án chuẩn</th>
+           <th style="width: 120px;">Hành động</th>
+          </tr>
+         </thead>
+         <tbody id="questionsBody">
+          <!-- Questions will be listed here -->
+         </tbody>
+        </table>
+       </div>
+      </div>
+     </div>
+    </section><!-- Section 6: Review Outline -->
+    <section id="sectionReview" class="section">
+     <div class="page-header">
+      <h1><i class="bi bi-book me-2"></i>Đề cương ôn tập</h1>
+      <p>Tự động sinh đề cương ôn tập từ ma trận đề kiểm tra</p>
+     </div>
+     <div class="content-card">
+      <div class="action-buttons">
+       <button class="btn btn-primary" onclick="generateReviewOutline()"> <i class="bi bi-wand2 me-2"></i>Sinh đề cương </button> <button class="btn btn-success" onclick="saveReviewOutline()"> <i class="bi bi-save me-2"></i>Lưu đề cương </button>
+      </div>
+      <div id="reviewOutlineContainer">
+       <!-- Review outline will be displayed here -->
+      </div>
+     </div>
+    </section><!-- Section 8: Smart Automation -->
+    <section id="sectionAutomation" class="section">
+     <div class="page-header">
+      <h1><i class="bi bi-lightning-fill me-2"></i>Smart Automation</h1>
+      <p>Tự động tính toán, cân bằng và tối ưu hóa cấu trúc đề kiểm tra</p>
+     </div>
+     <div class="row">
+      <div class="col-md-6">
+       <div class="content-card">
+        <h5 class="card-title"><i class="bi bi-calculator"></i> Tính toán tự động</h5>
+        <table class="table table-sm">
+         <tbody>
+          <tr>
+           <td><strong>Tổng số câu hỏi:</strong></td>
+           <td id="autoTotalQuestions" class="text-end">0</td>
+          </tr>
+          <tr>
+           <td><strong>Tổng số chủ đề:</strong></td>
+           <td id="autoTotalTopics" class="text-end">0</td>
+          </tr>
+          <tr>
+           <td><strong>Tổng điểm tối đa:</strong></td>
+           <td id="autoTotalScore" class="text-end">10 điểm</td>
+          </tr>
+          <tr>
+           <td><strong>Thời gian kiểm tra:</strong></td>
+           <td id="autoExamTime" class="text-end">-</td>
+          </tr>
+         </tbody>
+        </table><button class="btn btn-primary w-100 mt-3" onclick="autoCalculateAll()"> <i class="bi bi-arrow-repeat me-2"></i>Tính toán lại </button>
+       </div>
+      </div>
+      <div class="col-md-6">
+       <div class="content-card">
+        <h5 class="card-title"><i class="bi bi-balance-scale"></i> Cân bằng mức độ</h5>
+        <div id="balanceContainer">
+         <div class="mb-2">
+          <small class="text-muted">Biết (Tầm nhìn):</small>
+          <div class="progress" style="height: 20px;">
+           <div class="progress-bar bg-info" id="balanceBiet" style="width: 0%">
+            0%
+           </div>
+          </div>
+         </div>
+         <div class="mb-2">
+          <small class="text-muted">Hiểu (Tư duy):</small>
+          <div class="progress" style="height: 20px;">
+           <div class="progress-bar bg-warning" id="balanceHieu" style="width: 0%">
+            0%
+           </div>
+          </div>
+         </div>
+         <div class="mb-2">
+          <small class="text-muted">Vận dụng (Sáng tạo):</small>
+          <div class="progress" style="height: 20px;">
+           <div class="progress-bar bg-success" id="balanceVandung" style="width: 0%">
+            0%
+           </div>
+          </div>
+         </div>
+        </div>
+        <p class="text-muted small mt-3"><i class="bi bi-info-circle"></i> <strong>Khuyến nghị:</strong> Biết 20%, Hiểu 40%, Vận dụng 40%</p><button class="btn btn-outline-primary w-100 mt-2" onclick="autoBalanceDifficulty()"> <i class="bi bi-magic me-2"></i>Cân bằng tự động </button>
+       </div>
+      </div>
+     </div>
+     <div class="row mt-4">
+      <div class="col-md-12">
+       <div class="content-card">
+        <h5 class="card-title"><i class="bi bi-pie-chart"></i> Phân bố điểm theo loại câu</h5>
+        <div class="row text-center">
+         <div class="col-md-3">
+          <div class="card bg-light">
+           <div class="card-body">
+            <h3 id="autoScoreMC" class="text-primary">3.0</h3>
+            <p class="mb-0">Nhiều lựa chọn<br><small id="autoPercentMC">30%</small></p>
+           </div>
+          </div>
+         </div>
+         <div class="col-md-3">
+          <div class="card bg-light">
+           <div class="card-body">
+            <h3 id="autoScoreTF" class="text-warning">2.0</h3>
+            <p class="mb-0">Đúng - Sai<br><small id="autoPercentTF">20%</small></p>
+           </div>
+          </div>
+         </div>
+         <div class="col-md-3">
+          <div class="card bg-light">
+           <div class="card-body">
+            <h3 id="autoScoreSA" class="text-info">2.0</h3>
+            <p class="mb-0">Trả lời ngắn<br><small id="autoPercentSA">20%</small></p>
+           </div>
+          </div>
+         </div>
+         <div class="col-md-3">
+          <div class="card bg-light">
+           <div class="card-body">
+            <h3 id="autoScoreE" class="text-success">3.0</h3>
+            <p class="mb-0">Tự luận<br><small id="autoPercentE">30%</small></p>
+           </div>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- Section 9: Project Management -->
+    <section id="sectionProjects" class="section">
+     <div class="page-header">
+      <h1><i class="bi bi-folder me-2"></i>Quản lý dự án</h1>
+      <p>Lưu, tải và quản lý các dự án tạo đề của bạn</p>
+     </div>
+     <div class="row">
+      <div class="col-md-6">
+       <div class="content-card">
+        <h5 class="card-title"><i class="bi bi-floppy-disk"></i> Lưu dự án</h5>
+        <div class="mb-3">
+         <label class="form-label">Tên dự án <span class="text-danger">*</span></label> <input type="text" class="form-control" id="projectName" placeholder="VD: Đề Toán 10 HK1 2024">
+        </div>
+        <div class="mb-3">
+         <label class="form-label">Mô tả dự án</label> <textarea class="form-control" id="projectDesc" rows="3" placeholder="Mô tả ngắn về dự án..."></textarea>
+        </div><button class="btn btn-success w-100" onclick="saveProject()"> <i class="bi bi-save me-2"></i>Lưu dự án </button>
+       </div>
+      </div>
+      <div class="col-md-6">
+       <div class="content-card">
+        <h5 class="card-title"><i class="bi bi-download"></i> Tải dự án</h5>
+        <div id="projectsList" class="list-group">
+         <!-- Saved projects will appear here -->
+        </div>
+        <div class="mt-3">
+         <button class="btn btn-outline-danger w-100" onclick="clearAllProjects()"> <i class="bi bi-trash me-2"></i>Xóa tất cả dự án </button>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- Section 8: Export -->
+    <section id="sectionExport" class="section">
+     <div class="page-header">
+      <h1><i class="bi bi-download me-2"></i>Xuất tài liệu</h1>
+      <p>Xuất các tài liệu đã tạo ra các định dạng khác nhau</p>
+     </div>
+     <div class="row">
+      <div class="col-md-4">
+       <div class="content-card">
+        <h5 class="card-title"><i class="bi bi-file-earmark-pdf"></i> Xuất PDF</h5>
+        <p class="text-muted mb-3" style="font-size: 0.9rem;">Xuất sang PDF để in ấn</p><button class="btn btn-primary w-100 mb-2" onclick="exportToPDF('matrix')"> <i class="bi bi-grid-3x3 me-2"></i>Ma trận đề </button> <button class="btn btn-primary w-100 mb-2" onclick="exportToPDF('specification')"> <i class="bi bi-list-check me-2"></i>Bản đặc tả </button> <button class="btn btn-outline-primary w-100" onclick="exportToPDF('exam')"> <i class="bi bi-file-earmark-text me-2"></i>Đề minh họa chuẩn </button>
+       </div>
+      </div>
+      <div class="col-md-4">
+       <div class="content-card">
+        <h5 class="card-title"><i class="bi bi-file-earmark-excel"></i> Xuất Excel</h5>
+        <p class="text-muted mb-3" style="font-size: 0.9rem;">Xuất sang Excel để chỉnh sửa</p><button class="btn btn-success w-100 mb-2" onclick="exportToExcel('matrix')"> <i class="bi bi-grid-3x3 me-2"></i>Ma trận đề </button> <button class="btn btn-success w-100" onclick="exportToExcel('specification')"> <i class="bi bi-list-check me-2"></i>Bản đặc tả </button>
+       </div>
+      </div>
+      <div class="col-md-4">
+       <div class="content-card">
+        <h5 class="card-title"><i class="bi bi-file-earmark-word"></i> Xuất Word</h5>
+        <p class="text-muted mb-3" style="font-size: 0.9rem;">Xuất sang Word để chỉnh sửa</p><button class="btn btn-info w-100 mb-2" onclick="exportToWord('matrix')"> <i class="bi bi-grid-3x3 me-2"></i>Ma trận đề </button> <button class="btn btn-info w-100 mb-2" onclick="exportToWord('specification')"> <i class="bi bi-list-check me-2"></i>Bản đặc tả </button> <button class="btn btn-outline-primary w-100" onclick="exportToWord('exam')"> <i class="bi bi-file-earmark-text me-2"></i>Đề minh họa chuẩn </button>
+       </div>
+      </div>
+     </div>
+     <div class="content-card">
+      <h5 class="card-title"><i class="bi bi-printer"></i> In trực tiếp</h5>
+      <p class="text-muted mb-3">In tài liệu trực tiếp từ trình duyệt</p><button class="btn btn-outline-primary me-2 mb-2" onclick="printDocument('matrix')"> <i class="bi bi-printer me-2"></i>In Ma trận đề </button> <button class="btn btn-outline-primary me-2 mb-2" onclick="printDocument('specification')"> <i class="bi bi-printer me-2"></i>In Bản đặc tả </button> <button class="btn btn-primary mb-2" onclick="printDocument('exam')"> <i class="bi bi-printer me-2"></i>In Đề minh họa chuẩn </button>
+     </div><!-- Export Preview -->
+     <div class="content-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+       <h5 class="card-title mb-0"><i class="bi bi-eye"></i> Xem trước xuất</h5>
+       <div class="btn-group btn-group-sm" role="group">
+        <button type="button" class="btn btn-outline-primary active" id="btnPreviewMatrix" onclick="switchExportPreview('matrix')">Ma trận</button>
+        <button type="button" class="btn btn-outline-primary" id="btnPreviewSpec" onclick="switchExportPreview('specification')">Bản đặc tả</button>
+        <button type="button" class="btn btn-outline-primary" id="btnPreviewExam" onclick="switchExportPreview('exam')">Đề minh họa</button>
+       </div>
+      </div>
+      <div id="exportPreview" class="p-4 bg-light rounded">
+       <div id="exportHeader" class="official-export-header mb-4">
+        <div class="official-left">
+         <p class="mb-1" id="exportSo"></p>
+         <p class="fw-bold mb-0" id="exportTruong"></p>
+        </div>
+        <div class="official-right">
+         <p class="fw-bold mb-1">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
+         <p class="fw-bold mb-0">Độc lập - Tự do - Hạnh phúc</p>
+        </div>
+        <div class="official-title">
+         <h4 id="exportTitle">MA TRẬN ĐỀ KIỂM TRA GIỮA KỲ I</h4>
+         <p id="exportSubtitle"></p>
+        </div>
+       </div>
+       <div id="exportContent">
+        <!-- Export content will be rendered here -->
+       </div>
+       <div id="exportFooter" class="mt-4 row">
+        <div class="col-6">
+         <p class="text-muted" id="exportDate"></p>
+        </div>
+        <div class="col-6 text-end">
+         <p class="fw-bold">Giáo viên ra đề</p>
+         <img id="exportSignature" class="signature-image" alt="Chữ ký" style="display: none; width: 180px; height: 72px; object-fit: contain; margin: 4px auto;">
+         <p id="exportTeacher"></p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section>
+   </main>
+  </div><!-- Bootstrap JS -->
