@@ -1009,6 +1009,13 @@ function addTopic() {
             const rowScore = rowTotal * 0.25;
             // Calculate percentage: (Điểm × 100) / 10
             const rowPercent = rowScore > 0 ? (rowScore * 100 / 10).toFixed(1) : 0;
+
+            const renderNumCell = (field, zoneClass) => {
+                const numVal = parseInt(v[field]) || 0;
+                const nonZeroCell = numVal > 0 ? ' matrix-cell-nonzero' : '';
+                const nonZeroInp = numVal > 0 ? ' matrix-input-nonzero' : '';
+                return `<td class="${zoneClass}${nonZeroCell}"><input type="number" min="0" value="${numVal}" class="matrix-num-input${nonZeroInp}" oninput="handleMatrixInputVisual(this)" onchange="updateValue('${topicId}', '${content.id}', '${field}', this.value)" style="width: 46px;"></td>`;
+            };
             
             return `
                 <td style="min-width: 150px;">
@@ -1016,18 +1023,18 @@ function addTopic() {
                             ${contentOptions(appState.matrixData.topics.find(t => t.id === topicId)?.name, content.name)}
                         </select>
                 </td>
-                <td><input type="number" min="0" value="${v.mc1}" onchange="updateValue('${topicId}', '${content.id}', 'mc1', this.value)" style="width: 45px;"></td>
-                <td><input type="number" min="0" value="${v.mc2}" onchange="updateValue('${topicId}', '${content.id}', 'mc2', this.value)" style="width: 45px;"></td>
-                <td><input type="number" min="0" value="${v.mc3}" onchange="updateValue('${topicId}', '${content.id}', 'mc3', this.value)" style="width: 45px;"></td>
-                <td><input type="number" min="0" value="${v.tf1}" onchange="updateValue('${topicId}', '${content.id}', 'tf1', this.value)" style="width: 45px;"></td>
-                <td><input type="number" min="0" value="${v.tf2}" onchange="updateValue('${topicId}', '${content.id}', 'tf2', this.value)" style="width: 45px;"></td>
-                <td><input type="number" min="0" value="${v.tf3}" onchange="updateValue('${topicId}', '${content.id}', 'tf3', this.value)" style="width: 45px;"></td>
-                <td><input type="number" min="0" value="${v.sa1}" onchange="updateValue('${topicId}', '${content.id}', 'sa1', this.value)" style="width: 45px;"></td>
-                <td><input type="number" min="0" value="${v.sa2}" onchange="updateValue('${topicId}', '${content.id}', 'sa2', this.value)" style="width: 45px;"></td>
-                <td><input type="number" min="0" value="${v.sa3}" onchange="updateValue('${topicId}', '${content.id}', 'sa3', this.value)" style="width: 45px;"></td>
-                <td><input type="number" min="0" value="${v.e1}" onchange="updateValue('${topicId}', '${content.id}', 'e1', this.value)" style="width: 45px;"></td>
-                <td><input type="number" min="0" value="${v.e2}" onchange="updateValue('${topicId}', '${content.id}', 'e2', this.value)" style="width: 45px;"></td>
-                <td><input type="number" min="0" value="${v.e3}" onchange="updateValue('${topicId}', '${content.id}', 'e3', this.value)" style="width: 45px;"></td>
+                ${renderNumCell('mc1', 'matrix-zone-mc')}
+                ${renderNumCell('mc2', 'matrix-zone-mc')}
+                ${renderNumCell('mc3', 'matrix-zone-mc')}
+                ${renderNumCell('tf1', 'matrix-zone-tf')}
+                ${renderNumCell('tf2', 'matrix-zone-tf')}
+                ${renderNumCell('tf3', 'matrix-zone-tf')}
+                ${renderNumCell('sa1', 'matrix-zone-sa')}
+                ${renderNumCell('sa2', 'matrix-zone-sa')}
+                ${renderNumCell('sa3', 'matrix-zone-sa')}
+                ${renderNumCell('e1', 'matrix-zone-e')}
+                ${renderNumCell('e2', 'matrix-zone-e')}
+                ${renderNumCell('e3', 'matrix-zone-e')}
                 <td style="text-align: center;"><strong>${rowTotal}</strong></td>
                 <td style="text-align: center;">
                     <div style="font-size: 0.8rem;">
@@ -1035,11 +1042,11 @@ function addTopic() {
                         <span class="text-muted" style="font-size: 0.7rem;">${rowPercent}%</span>
                     </div>
                 </td>
-                <td style="text-align: center;">
-                    <div style="font-size: 0.75rem; line-height: 1.3;">
-                        <span class="badge bg-info">B:${bietTotal}</span><br>
-                        <span class="badge bg-warning">H:${hieuTotal}</span><br>
-                        <span class="badge bg-success">V:${vandungTotal}</span>
+                <td class="matrix-summary-cell" style="text-align: center;">
+                    <div class="matrix-summary-wrap" style="font-size: 0.75rem; line-height: 1.35;">
+                        <span class="badge bg-info matrix-summary-badge" data-level="B">B:${bietTotal}</span><br>
+                        <span class="badge bg-warning matrix-summary-badge" data-level="H">H:${hieuTotal}</span><br>
+                        <span class="badge bg-success matrix-summary-badge" data-level="V">V:${vandungTotal}</span>
                     </div>
                 </td>
             `;
@@ -1063,6 +1070,19 @@ function addTopic() {
                     content.name = name;
                     saveState();
                 }
+            }
+        }
+
+        function handleMatrixInputVisual(inputEl) {
+            if (!inputEl) return;
+            const num = parseInt(inputEl.value) || 0;
+            const td = inputEl.closest('td');
+            if (num > 0) {
+                inputEl.classList.add('matrix-input-nonzero');
+                if (td) td.classList.add('matrix-cell-nonzero');
+            } else {
+                inputEl.classList.remove('matrix-input-nonzero');
+                if (td) td.classList.remove('matrix-cell-nonzero');
             }
         }
         
@@ -4589,10 +4609,18 @@ function renderExportPreviewContent(tab) {
                 sel.parentNode.replaceChild(document.createTextNode(text), sel);
             });
             clone.querySelectorAll('input').forEach(inp => {
-                const text = inp.value || '0';
-                inp.parentNode.replaceChild(document.createTextNode(text), inp);
+                const valText = inp.value || '0';
+                const numVal = parseInt(valText) || 0;
+                const td = inp.closest('td');
+                if (numVal > 0 && td) {
+                    td.classList.add('matrix-cell-nonzero');
+                }
+                const span = document.createElement('span');
+                span.textContent = valText;
+                if (numVal > 0) span.style.fontWeight = '700';
+                inp.parentNode.replaceChild(span, inp);
             });
-            clone.querySelectorAll('button').forEach(b => b.remove());
+            clone.querySelectorAll('button, .no-print').forEach(b => b.remove());
             matrixInner = clone.outerHTML;
         } else {
             matrixInner = '<p class="text-muted text-center py-4">Chưa có dữ liệu ma trận đề.</p>';
@@ -4893,230 +4921,7 @@ function renderExportPreviewContent(tab) {
                     showToast('❌ Vui lòng sinh đề minh họa trước khi in', 'warning');
                     return;
                 }
-                const paperEl = document.getElementById('examPaperContainer');
-                const answersEl = document.getElementById('examAnswersContainer');
-                const paperHtml = paperEl ? paperEl.innerHTML : '';
-                const answersHtml = answersEl ? answersEl.innerHTML : '';
-
-                const examPrintContent = `
-                    <!DOCTYPE html>
-                    <html>
-                    <head>
-                        <meta charset="utf-8">
-                        <title>Đề minh họa kiểm tra đánh giá - ${escapeHtml(info.monHoc || 'Tin học')}</title>
-                        <style>
-                            @page {
-                                size: A4 portrait;
-                                margin: 15mm 15mm 15mm 15mm;
-                            }
-                            body {
-                                font-family: 'Times New Roman', Times, serif;
-                                font-size: 12.5pt;
-                                line-height: 1.45;
-                                color: #000;
-                                margin: 0;
-                                padding: 10px;
-                                background: #fff;
-                            }
-                            .official-exam-sheet {
-                                max-width: 100%;
-                                margin: 0 auto;
-                            }
-                            .exam-header-grid {
-                                display: grid;
-                                grid-template-columns: 44% 56%;
-                                gap: 12px;
-                                margin-bottom: 12px;
-                                padding-bottom: 8px;
-                            }
-                            .exam-header-left {
-                                text-align: center;
-                            }
-                            .school-sup {
-                                font-size: 11pt;
-                                text-transform: uppercase;
-                            }
-                            .school-name {
-                                font-size: 12pt;
-                                font-weight: bold;
-                                text-transform: uppercase;
-                            }
-                            .header-divider {
-                                width: 90px;
-                                height: 1px;
-                                background: #000;
-                                margin: 4px auto;
-                            }
-                            .exam-header-right {
-                                text-align: center;
-                            }
-                            .exam-main-title {
-                                font-size: 12.5pt;
-                                font-weight: bold;
-                                text-transform: uppercase;
-                            }
-                            .exam-year, .exam-subject-grade, .exam-time {
-                                font-size: 11pt;
-                            }
-                            .exam-candidate-line {
-                                display: flex;
-                                justify-content: space-between;
-                                border-top: 1px dashed #666;
-                                border-bottom: 1px dashed #666;
-                                padding: 6px 0;
-                                margin: 10px 0 16px;
-                                font-size: 11pt;
-                                font-style: italic;
-                            }
-                            .exam-part-heading {
-                                font-size: 12pt;
-                                font-weight: bold;
-                                text-transform: uppercase;
-                                margin: 14px 0 4px;
-                            }
-                            .exam-part-instruction {
-                                font-style: italic;
-                                font-size: 11pt;
-                                margin-bottom: 8px;
-                            }
-                            .exam-grading-note {
-                                font-size: 10pt;
-                                font-style: italic;
-                                background: #f4f4f4;
-                                padding: 4px 8px;
-                                margin-bottom: 8px;
-                                border-left: 3px solid #666;
-                            }
-                            .exam-q-item {
-                                margin-bottom: 12px;
-                                page-break-inside: avoid;
-                            }
-                            .exam-q-title {
-                                font-size: 12pt;
-                                line-height: 1.45;
-                                text-align: justify;
-                            }
-                            .exam-q-meta {
-                                font-style: italic;
-                                font-weight: normal;
-                            }
-                            .exam-options-grid {
-                                display: grid;
-                                grid-template-columns: repeat(2, 1fr);
-                                gap: 4px 16px;
-                                margin: 4px 0 4px 16px;
-                                font-size: 12pt;
-                            }
-                            .exam-opt-item {
-                                line-height: 1.35;
-                            }
-                            .exam-tf-list {
-                                margin: 4px 0 4px 16px;
-                                font-size: 12pt;
-                            }
-                            .exam-tf-item {
-                                margin-bottom: 4px;
-                                line-height: 1.35;
-                            }
-                            .tf-level {
-                                font-style: italic;
-                                color: #333;
-                            }
-                            .exam-end-banner {
-                                text-align: center;
-                                font-weight: bold;
-                                letter-spacing: 1px;
-                                margin: 20px 0 4px;
-                            }
-                            .exam-proctor-note {
-                                text-align: center;
-                                font-style: italic;
-                                font-size: 11pt;
-                                margin-bottom: 24px;
-                            }
-                            .exam-signature-row {
-                                display: flex;
-                                justify-content: flex-end;
-                                margin-top: 16px;
-                                page-break-inside: avoid;
-                            }
-                            .exam-signature-box {
-                                text-align: center;
-                                min-width: 220px;
-                            }
-                            .exam-signature-title {
-                                font-weight: bold;
-                                font-size: 12pt;
-                            }
-                            .exam-signature-hint {
-                                font-style: italic;
-                                font-size: 10.5pt;
-                                margin-bottom: 8px;
-                            }
-                            .exam-signature-img {
-                                max-height: 70px;
-                                margin: 6px auto;
-                                display: block;
-                            }
-                            .exam-teacher-name {
-                                font-weight: bold;
-                                font-size: 12pt;
-                                margin-top: 6px;
-                            }
-                            .exam-page-break {
-                                page-break-before: always;
-                                margin-top: 30px;
-                            }
-                            .exam-answer-table, .exam-rubric-table {
-                                width: 100%;
-                                border-collapse: collapse;
-                                margin: 8px 0 16px;
-                                font-size: 10.5pt;
-                            }
-                            .exam-answer-table th, .exam-answer-table td,
-                            .exam-rubric-table th, .exam-rubric-table td {
-                                border: 1px solid #000;
-                                padding: 6px 8px;
-                                text-align: center;
-                            }
-                            .exam-rubric-table th {
-                                background-color: #f0f0f0;
-                            }
-                            .exam-rubric-table td:nth-child(2) {
-                                text-align: left;
-                            }
-                            .exam-rubric-table td:nth-child(4) {
-                                text-align: left;
-                                font-size: 10pt;
-                            }
-                            .exam-explanation-box {
-                                border: 1px solid #ddd;
-                                padding: 8px 12px;
-                                margin-bottom: 10px;
-                                background: #fff;
-                                page-break-inside: avoid;
-                            }
-                            .citation-pill {
-                                display: inline-block;
-                                font-size: 9.5pt;
-                                font-style: italic;
-                                background: #f0f4f8;
-                                padding: 2px 8px;
-                                border-radius: 4px;
-                                margin-top: 4px;
-                            }
-                            @media print {
-                                .no-print { display: none !important; }
-                            }
-                        </style>
-                    </head>
-                    <body>
-                        <div>${paperHtml}</div>
-                        <div class="exam-page-break"></div>
-                        <div>${answersHtml}</div>
-                    </body>
-                    </html>
-                `;
+                const examPrintContent = buildOfficialExamPrintHtml(appState.sampleExam, info);
 
                 const printWin = window.open('', '_blank');
                 if (printWin) {
@@ -5172,17 +4977,48 @@ function renderExportPreviewContent(tab) {
                     <meta charset="utf-8">
                     <title>${escapeHtml(docTitle)}</title>
                     <style>
-                        body { font-family: 'Times New Roman', serif; padding: 20px; color: #000; }
-                        table { width: 100%; border-collapse: collapse; font-size: 10pt; }
-                        th, td { border: 1px solid #000; padding: 5px; text-align: center; }
-                        th { background: #f0f0f0; }
-                        .header { margin-bottom: 20px; font-family: 'Times New Roman', serif; color: #000; }
+                        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+                        body { font-family: 'Times New Roman', serif; padding: 18px; color: #000; }
+                        table { width: 100%; border-collapse: collapse; font-size: 9.8pt; }
+                        th, td { border: 1px solid #000; padding: 5px; text-align: center; vertical-align: middle; }
+                        th { background: #f0f0f0; font-weight: 700; }
+                        .matrix-zone-mc-head { background: #1d4ed8 !important; color: #fff !important; }
+                        .matrix-zone-mc-sub { background: #dbeafe !important; color: #1e3a8a !important; }
+                        .matrix-zone-mc { background: #f4f8ff !important; }
+                        .matrix-zone-mc.matrix-cell-nonzero { background: #bfdbfe !important; font-weight: 700; }
+                        .matrix-zone-tf-head { background: #0f766e !important; color: #fff !important; }
+                        .matrix-zone-tf-sub { background: #ccfbf1 !important; color: #134e4a !important; }
+                        .matrix-zone-tf { background: #f2fbfa !important; }
+                        .matrix-zone-tf.matrix-cell-nonzero { background: #99f6e4 !important; font-weight: 700; }
+                        .matrix-zone-sa-head { background: #b45309 !important; color: #fff !important; }
+                        .matrix-zone-sa-sub { background: #fef3c7 !important; color: #78350f !important; }
+                        .matrix-zone-sa { background: #fffdf2 !important; }
+                        .matrix-zone-sa.matrix-cell-nonzero { background: #fde68a !important; font-weight: 700; }
+                        .matrix-zone-e-head { background: #6d28d9 !important; color: #fff !important; }
+                        .matrix-zone-e-sub { background: #ede9fe !important; color: #4c1d95 !important; }
+                        .matrix-zone-e { background: #f8f5ff !important; }
+                        .matrix-zone-e.matrix-cell-nonzero { background: #ddd6fe !important; font-weight: 700; }
+                        .matrix-print-nonzero { font-weight: 700; color: #000; }
+                        .matrix-summary-cell { text-align: center !important; vertical-align: middle !important; min-width: 68px; }
+                        .matrix-summary-wrap { font-size: 8.8pt !important; line-height: 1.4 !important; }
+                        .matrix-summary-badge {
+                            display: inline-block;
+                            font-weight: 700;
+                            font-size: 8.5pt;
+                            color: #000 !important;
+                            background: #f3f4f6 !important;
+                            border: 1px solid #9ca3af;
+                            border-radius: 3px;
+                            padding: 1px 5px;
+                            margin: 1px 0;
+                        }
+                        .header { margin-bottom: 18px; font-family: 'Times New Roman', serif; color: #000; }
                         .official-header { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; text-align: center; line-height: 1.35; }
                         .official-header p { margin: 0 0 4px; }
                         .official-title { grid-column: 1 / -1; margin-top: 12px; }
                         .official-title h2 { margin: 0 0 8px; font-size: 15pt; font-weight: 700; text-transform: uppercase; }
                         .official-title p { margin: 0 0 3px; font-size: 11pt; }
-                        .footer { margin-top: 30px; display: flex; justify-content: space-between; align-items: flex-start; font-family: 'Times New Roman', serif; }
+                        .footer { margin-top: 28px; display: flex; justify-content: space-between; align-items: flex-start; font-family: 'Times New Roman', serif; }
                         @media print {
                             @page { size: landscape; margin: 10mm; }
                         }
@@ -5221,8 +5057,16 @@ function renderExportPreviewContent(tab) {
             });
             Array.from(tableClone.querySelectorAll('input')).forEach((input, idx) => {
                 const liveInp = origInputs[idx] || input;
-                const text = document.createTextNode(liveInp.value);
-                input.parentNode.replaceChild(text, input);
+                const rawVal = liveInp.value;
+                const numVal = parseInt(rawVal) || 0;
+                const td = input.closest('td');
+                if (numVal > 0 && td) {
+                    td.classList.add('matrix-cell-nonzero');
+                }
+                const span = document.createElement('span');
+                span.textContent = rawVal;
+                if (numVal > 0) span.className = 'matrix-print-nonzero';
+                input.parentNode.replaceChild(span, input);
             });
             Array.from(tableClone.querySelectorAll('textarea')).forEach((textarea, idx) => {
                 const liveTa = origTextareas[idx] || textarea;
@@ -5236,7 +5080,8 @@ function renderExportPreviewContent(tab) {
                 textarea.parentNode.replaceChild(formattedDiv, textarea);
             });
 
-            tableClone.querySelectorAll('button, .badge').forEach(btn => btn.remove());
+            // Keep .matrix-summary-badge in Tóm tắt Mức độ column while removing action buttons and auxiliary badges
+            tableClone.querySelectorAll('button, .no-print, .spec-source-badge, .badge:not(.matrix-summary-badge)').forEach(btn => btn.remove());
             content += tableClone.outerHTML;
 
             content += `
@@ -5325,13 +5170,25 @@ function renderExportPreviewContent(tab) {
                     });
                 }
                 
-                // Helper function to create table from data with cell-specific alignment & multi-line paragraphs
-                function createTable(data, isSpecTable = false) {
+                // Helper function to create bordered table from data with cell-specific alignment & multi-line paragraphs
+                function createTable(data, isSpecTable = false, tableOptions = {}) {
+                    const cellBorders = {
+                        top: { style: docx.BorderStyle.SINGLE, size: 6, color: '000000' },
+                        bottom: { style: docx.BorderStyle.SINGLE, size: 6, color: '000000' },
+                        left: { style: docx.BorderStyle.SINGLE, size: 6, color: '000000' },
+                        right: { style: docx.BorderStyle.SINGLE, size: 6, color: '000000' }
+                    };
+                    const colAlignments = tableOptions.colAlignments || null;
+                    const colWidths = tableOptions.colWidths || null;
+
                     const rows = data.map((rowData, rowIndex) => {
                         const isHeader = rowIndex === 0;
                         const cells = rowData.map((cellData, colIndex) => {
                             let paragraphs = [];
-                            
+                            const defaultAlign = colAlignments && colAlignments[colIndex]
+                                ? colAlignments[colIndex]
+                                : ((colIndex === 1 || colIndex === 2) ? docx.AlignmentType.LEFT : docx.AlignmentType.CENTER);
+
                             if (isHeader) {
                                 paragraphs = [new docx.Paragraph({
                                     text: String(cellData || ''),
@@ -5381,29 +5238,31 @@ function renderExportPreviewContent(tab) {
                                 if (paragraphs.length === 0) {
                                     paragraphs = [new docx.Paragraph({ text: '' })];
                                 }
-                            } else if (colIndex === 1 || colIndex === 2) {
-                                // Chủ đề hoặc Nội dung: Canh trái
-                                paragraphs = [new docx.Paragraph({
-                                    text: String(cellData || ''),
-                                    size: 20,
-                                    alignment: docx.AlignmentType.LEFT
-                                })];
                             } else {
-                                // TT và các cột số câu: Canh giữa
-                                paragraphs = [new docx.Paragraph({
-                                    text: String(cellData || ''),
+                                const rawStr = String(cellData == null ? '' : cellData);
+                                const lines = rawStr.split(/\r?\n/);
+                                paragraphs = lines.map((line, lIdx) => new docx.Paragraph({
+                                    text: line,
                                     size: 20,
-                                    alignment: docx.AlignmentType.CENTER
-                                })];
+                                    bold: tableOptions.boldCols && tableOptions.boldCols.includes(colIndex),
+                                    alignment: defaultAlign,
+                                    spacing: { line: 260, after: lIdx < lines.length - 1 ? 40 : 0 }
+                                }));
+                                if (paragraphs.length === 0) {
+                                    paragraphs = [new docx.Paragraph({ text: '' })];
+                                }
                             }
 
                             const cellOptions = {
                                 children: paragraphs,
                                 cells: paragraphs,
+                                borders: cellBorders,
                                 shading: { fill: isHeader || cellData === 'TT' || cellData === 'Tổng' ? 'E8EDF5' : 'FFFFFF' }
                             };
                             
-                            if (isSpecTable && colIndex === 3) {
+                            if (colWidths && colWidths[colIndex]) {
+                                cellOptions.width = { size: colWidths[colIndex], type: docx.WidthType.PERCENTAGE };
+                            } else if (isSpecTable && colIndex === 3) {
                                 cellOptions.width = { size: 40, type: docx.WidthType.PERCENTAGE };
                             }
                             
@@ -5523,12 +5382,12 @@ function renderExportPreviewContent(tab) {
                                     spacing: { before: 100, after: 40 }
                                 })
                             );
-                            (q.options || []).forEach(opt => {
+                            splitInlineOptionsIfNeeded(q.options || []).forEach(opt => {
                                 docSections.push(
                                     new docx.Paragraph({
                                         text: opt,
                                         indent: { left: 400 },
-                                        spacing: { after: 20 }
+                                        spacing: { after: 25 }
                                     })
                                 );
                             });
@@ -5559,12 +5418,13 @@ function renderExportPreviewContent(tab) {
                         );
 
                         p2List.forEach(q => {
+                            const cleanedLead = cleanPart2LeadText(q.lead || q.text || '', q.items);
                             docSections.push(
                                 new docx.Paragraph({
                                     children: [
                                         new docx.TextRun({ text: `Câu ${q.number} `, bold: true }),
                                         new docx.TextRun({ text: `(${q.lesson}): `, italics: true }),
-                                        new docx.TextRun({ text: q.lead })
+                                        new docx.TextRun({ text: cleanedLead })
                                     ],
                                     spacing: { before: 120, after: 40 }
                                 })
@@ -5578,7 +5438,7 @@ function renderExportPreviewContent(tab) {
                                             new docx.TextRun({ text: it.text })
                                         ],
                                         indent: { left: 400 },
-                                        spacing: { after: 20 }
+                                        spacing: { after: 30 }
                                     })
                                 );
                             });
@@ -5733,23 +5593,24 @@ function renderExportPreviewContent(tab) {
                                 text: `1. Giải thích chi tiết Phần I (${p1CountW === 1 ? `Câu ${p1StartW}` : `Câu ${p1StartW} đến Câu ${p1EndW}`}):`,
                                 bold: true,
                                 size: 21,
-                                spacing: { after: 60 }
+                                spacing: { after: 80 }
                             })
                         );
 
+                        const p1ExplainRows = [['Câu', 'Đáp án đúng', 'Giải thích chi tiết đáp án đúng', 'Căn cứ SGK/SGV']];
                         p1List.forEach(q => {
-                            docSections.push(
-                                new docx.Paragraph({
-                                    children: [
-                                        new docx.TextRun({ text: `Câu ${q.number} (${q.lesson} – ${q.level}): `, bold: true }),
-                                        new docx.TextRun({ text: `Đáp án đúng: ${q.answer}. `, bold: true }),
-                                        new docx.TextRun({ text: q.explanation || '' }),
-                                        new docx.TextRun({ text: ` [Căn cứ: ${q.citation || 'SGK'}]`, italics: true })
-                                    ],
-                                    spacing: { before: 60, after: 60 }
-                                })
-                            );
+                            p1ExplainRows.push([
+                                `Câu ${q.number}\n(${q.level || ''})`,
+                                String(q.answer || ''),
+                                q.explanation || 'Theo nội dung kiến thức trọng tâm bài học.',
+                                q.citation || `SGK ${info.monHoc || 'Tin học'} ${info.khoiLop || '10'}`
+                            ]);
                         });
+                        docSections.push(createTable(p1ExplainRows, false, {
+                            colWidths: [14, 12, 52, 22],
+                            colAlignments: [docx.AlignmentType.CENTER, docx.AlignmentType.CENTER, docx.AlignmentType.JUSTIFIED, docx.AlignmentType.LEFT],
+                            boldCols: [1]
+                        }));
                     }
 
                     if (p2CountW > 0) {
@@ -5758,33 +5619,27 @@ function renderExportPreviewContent(tab) {
                                 text: `2. Giải thích chi tiết Phần II (${p2CountW === 1 ? `Câu ${p2StartW}` : `Câu ${p2StartW} đến Câu ${p2EndW}`}):`,
                                 bold: true,
                                 size: 21,
-                                spacing: { before: 160, after: 60 }
+                                spacing: { before: 180, after: 80 }
                             })
                         );
 
+                        const p2ExplainRows = [['Câu', 'Lệnh hỏi', 'Đáp án', 'Giải thích chi tiết đáp án đúng/sai', 'Căn cứ SGK/SGV']];
                         p2List.forEach(q => {
-                            docSections.push(
-                                new docx.Paragraph({
-                                    children: [
-                                        new docx.TextRun({ text: `Câu ${q.number} (${q.lesson}):`, bold: true })
-                                    ],
-                                    spacing: { before: 60, after: 40 }
-                                })
-                            );
-                            (q.items || []).forEach(it => {
-                                docSections.push(
-                                    new docx.Paragraph({
-                                        children: [
-                                            new docx.TextRun({ text: `${it.key}) [${it.isCorrect ? 'ĐÚNG' : 'SAI'}] (${it.level}): `, bold: true }),
-                                            new docx.TextRun({ text: it.explanation || '' }),
-                                            new docx.TextRun({ text: ` [Căn cứ: ${it.citation || 'SGK'}]`, italics: true })
-                                        ],
-                                        indent: { left: 400 },
-                                        spacing: { after: 40 }
-                                    })
-                                );
+                            (q.items || []).forEach((it, idx) => {
+                                p2ExplainRows.push([
+                                    idx === 0 ? `Câu ${q.number}` : '',
+                                    `${it.key}) (${it.level || ''})`,
+                                    it.isCorrect ? 'Đúng' : 'Sai',
+                                    it.explanation || 'Đối chiếu với kiến thức chuẩn trong bài học.',
+                                    it.citation || q.citation || `SGK ${info.monHoc || 'Tin học'} ${info.khoiLop || '10'}`
+                                ]);
                             });
                         });
+                        docSections.push(createTable(p2ExplainRows, false, {
+                            colWidths: [10, 14, 10, 46, 20],
+                            colAlignments: [docx.AlignmentType.CENTER, docx.AlignmentType.CENTER, docx.AlignmentType.CENTER, docx.AlignmentType.JUSTIFIED, docx.AlignmentType.LEFT],
+                            boldCols: [2]
+                        }));
                     }
 
                     // Section C: Rubric Tự luận
@@ -5798,21 +5653,31 @@ function renderExportPreviewContent(tab) {
                             })
                         );
 
-                        const rubricHeader = ['Câu', 'Nội dung đáp án / Lời giải chi tiết', 'Điểm', 'Căn cứ SGK/SGV'];
+                        const rubricHeader = ['Câu / Mức độ', 'Nội dung đáp án, Lời giải chuẩn & Giải thích', 'Điểm', 'Căn cứ SGK/SGV'];
                         const rubricData = [rubricHeader];
 
                         p3List.forEach(q => {
-                            (q.rubric || []).forEach(step => {
+                            const steps = q.rubric && q.rubric.length > 0
+                                ? q.rubric
+                                : [{ step: 'Đáp án chuẩn', detail: q.explanation || 'Theo hướng dẫn chấm của giáo viên.', points: q.points || '1,0', citation: q.citation || 'SGK' }];
+                            steps.forEach((step, sIdx) => {
+                                let detailBlock = `${step.step}: ${step.detail}`;
+                                if (sIdx === steps.length - 1 && q.explanation && !String(step.detail || '').includes(q.explanation)) {
+                                    detailBlock += `\nGiải thích / Lưu ý chấm: ${q.explanation}`;
+                                }
                                 rubricData.push([
-                                    `Câu ${q.number} (${q.level})`,
-                                    `${step.step}: ${step.detail}`,
-                                    typeof step.points === 'number' ? step.points.toFixed(1) : String(step.points),
-                                    step.citation || 'SGK'
+                                    sIdx === 0 ? `Câu ${q.number}\n(${q.level})` : '',
+                                    detailBlock,
+                                    typeof step.points === 'number' ? step.points.toFixed(2).replace('.', ',') : String(step.points),
+                                    step.citation || q.citation || `SGK ${info.monHoc || 'Tin học'} ${info.khoiLop || '10'}`
                                 ]);
                             });
                         });
 
-                        docSections.push(createTable(rubricData));
+                        docSections.push(createTable(rubricData, false, {
+                            colWidths: [15, 55, 10, 20],
+                            colAlignments: [docx.AlignmentType.CENTER, docx.AlignmentType.JUSTIFIED, docx.AlignmentType.CENTER, docx.AlignmentType.LEFT]
+                        }));
                     }
 
                     // Final signature on answer key
@@ -5859,7 +5724,7 @@ function renderExportPreviewContent(tab) {
                     );
                     
                     // Create matrix table data
-                    const matrixHeaders = ['TT', 'Chủ đề/Chương', 'Nội dung', 'MC-B', 'MC-H', 'MC-VD', 'TF-B', 'TF-H', 'TF-VD', 'SA-B', 'SA-H', 'SA-VD', 'E-B', 'E-H', 'E-VD', 'Tổng', 'Điểm', '%'];
+                    const matrixHeaders = ['TT', 'Chủ đề/Chương', 'Nội dung', 'MC-B', 'MC-H', 'MC-VD', 'TF-B', 'TF-H', 'TF-VD', 'SA-B', 'SA-H', 'SA-VD', 'E-B', 'E-H', 'E-VD', 'Tổng', 'Điểm', '%', 'Tóm tắt Mức độ'];
                     const matrixTableData = [matrixHeaders];
                     
                     appState.matrixData.topics.forEach((topic, topicIndex) => {
@@ -5868,6 +5733,9 @@ function renderExportPreviewContent(tab) {
                             const total = Object.values(v).reduce((a, b) => a + (parseInt(b) || 0), 0);
                             const score = total * 0.25;
                             const percent = score > 0 ? (score * 100 / 10).toFixed(1) : 0;
+                            const bTotal = (parseInt(v.mc1) || 0) + (parseInt(v.tf1) || 0) + (parseInt(v.sa1) || 0) + (parseInt(v.e1) || 0);
+                            const hTotal = (parseInt(v.mc2) || 0) + (parseInt(v.tf2) || 0) + (parseInt(v.sa2) || 0) + (parseInt(v.e2) || 0);
+                            const vTotal = (parseInt(v.mc3) || 0) + (parseInt(v.tf3) || 0) + (parseInt(v.sa3) || 0) + (parseInt(v.e3) || 0);
                             
                             matrixTableData.push([
                                 contentIndex === 0 ? topicIndex + 1 : '',
@@ -5877,7 +5745,8 @@ function renderExportPreviewContent(tab) {
                                 v.tf1, v.tf2, v.tf3,
                                 v.sa1, v.sa2, v.sa3,
                                 v.e1, v.e2, v.e3,
-                                total, score.toFixed(2), percent + '%'
+                                total, score.toFixed(2), percent + '%',
+                                `B:${bTotal}\nH:${hTotal}\nV:${vTotal}`
                             ]);
                         });
                     });
@@ -7067,6 +6936,500 @@ function renderExportPreviewContent(tab) {
             }
         }
 
+        // Formatting helpers for official exam print & Word preview
+        function splitInlineOptionsIfNeeded(rawOptions) {
+            const list = Array.isArray(rawOptions)
+                ? rawOptions
+                : (typeof rawOptions === 'string' ? rawOptions.split(/\r?\n/) : []);
+            const out = [];
+            list.forEach(item => {
+                const text = String(item || '').trim();
+                if (!text) return;
+                // Split bundled choices like "A. ... B. ... C. ... D. ..." onto separate lines
+                const parts = text.split(/(?:^|\s+)(?=[A-D]\.\s+)/).map(s => s.trim()).filter(Boolean);
+                if (parts.length > 1) {
+                    parts.forEach(p => out.push(p));
+                } else {
+                    out.push(text);
+                }
+            });
+            return out;
+        }
+
+        function shouldStackMcOptions(opts) {
+            return (opts || []).some(o => String(o || '').includes('\n') || String(o || '').length > 34);
+        }
+
+        function cleanPart2LeadText(leadText, items) {
+            let text = String(leadText || '').trim();
+            if (!text || !Array.isArray(items) || items.length === 0) return text;
+            const firstKey = items[0]?.key || 'a';
+            const inlineStartIdx = text.search(new RegExp(`(?:\\n|\\s{1,})${firstKey}\\)\\s+`));
+            if (inlineStartIdx > 0) {
+                const tail = text.slice(inlineStartIdx);
+                if (/[a-d]\)\s+/i.test(tail) && /\b[b-d]\)\s+/i.test(tail)) {
+                    text = text.slice(0, inlineStartIdx).trim();
+                }
+            }
+            return text;
+        }
+
+        function formatTextWithLineBreaksHtml(text) {
+            return escapeHtml(String(text || '')).replace(/\r?\n/g, '<br>');
+        }
+
+        function buildOfficialExamPrintHtml(exam, info) {
+            const soGD = (info.soDucdao || 'SỞ GIÁO DỤC VÀ ĐÀO TẠO').toUpperCase();
+            const truong = (info.truong || 'TRƯỜNG THPT').toUpperCase();
+            const kyKiemTra = info.kyKiemTra ? info.kyKiemTra.toUpperCase() : 'KIỂM TRA ĐỊNH KỲ';
+            const namHoc = info.namHoc || '2026 – 2027';
+            const monHoc = (info.monHoc || 'TIN HỌC').toUpperCase();
+            const khoiLop = info.khoiLop || '10';
+            const thoiGian = info.thoiGian || '45';
+            const tenGiaoVien = info.tenGiaoVien || '';
+            const chuKyImg = info.signatureData || '';
+
+            const p1List = exam.part1 || [];
+            const p2List = exam.part2 || [];
+            const p3List = exam.part3 || [];
+            const p1Count = p1List.length;
+            const p2Count = p2List.length;
+            const p3Count = p3List.length;
+
+            const p1Start = p1Count > 0 ? (p1List[0].number || 1) : 1;
+            const p1End = p1Count > 0 ? (p1List[p1Count - 1].number || p1Count) : 0;
+            const p2Start = p2Count > 0 ? (p2List[0].number || (p1Count + 1)) : (p1Count + 1);
+            const p2End = p2Count > 0 ? (p2List[p2Count - 1].number || (p1Count + p2Count)) : p1Count;
+            const p3Start = p3Count > 0 ? (p3List[0].number || (p1Count + p2Count + 1)) : (p1Count + p2Count + 1);
+            const p3End = p3Count > 0 ? (p3List[p3Count - 1].number || (p1Count + p2Count + p3Count)) : (p1Count + p2Count);
+
+            const p1ScoreLabel = (p1Count * 0.25).toFixed(1).replace('.', ',');
+            const p2ScoreLabel = (p2Count * 1.0).toFixed(1).replace('.', ',');
+            const p3ScoreLabel = p3List.reduce((acc, q) => acc + (parseFloat(String(q.points || '1').replace(',', '.')) || 1), 0).toFixed(1).replace('.', ',');
+
+            const p1RangeLabel = p1Count === 1 ? `câu ${p1Start}` : `từ câu ${p1Start} đến câu ${p1End}`;
+            const p2RangeLabel = p2Count === 1 ? `câu ${p2Start}` : `từ câu ${p2Start} đến câu ${p2End}`;
+            const p3RangeLabel = p3Count === 1 ? `câu ${p3Start}` : `từ câu ${p3Start} đến câu ${p3End}`;
+            const p1ExplainRange = p1Count === 1 ? `Câu ${p1Start}` : `Câu ${p1Start} đến Câu ${p1End}`;
+            const p2ExplainRange = p2Count === 1 ? `Câu ${p2Start}` : `Câu ${p2Start} đến Câu ${p2End}`;
+
+            const p1Html = p1List.map(q => {
+                const opts = splitInlineOptionsIfNeeded(q.options || []);
+                const stacked = shouldStackMcOptions(opts);
+                const optsHtml = stacked
+                    ? `<div class="exam-options-stacked-print">${opts.map(opt => `<div class="exam-opt-line">${formatTextWithLineBreaksHtml(opt)}</div>`).join('')}</div>`
+                    : `<div class="exam-options-grid-print">${opts.map(opt => `<div class="exam-opt-line">${formatTextWithLineBreaksHtml(opt)}</div>`).join('')}</div>`;
+                return `
+                    <div class="exam-q-item">
+                        <div class="exam-q-title">
+                            <strong>Câu ${q.number}</strong> <span class="exam-q-meta">(${escapeHtml(q.lesson || '')} – ${escapeHtml(q.level || '')}):</span>
+                            ${formatTextWithLineBreaksHtml(q.text || '')}
+                        </div>
+                        ${optsHtml}
+                    </div>
+                `;
+            }).join('');
+
+            const p2Html = p2List.map(q => {
+                const leadText = cleanPart2LeadText(q.lead || q.text || '', q.items);
+                const itemsHtml = (q.items || []).map(it => `
+                    <div class="exam-tf-item">
+                        <strong>${escapeHtml(it.key)})</strong> <span class="tf-level">(${escapeHtml(it.level || '')})</span>
+                        ${formatTextWithLineBreaksHtml(it.text || '')}
+                    </div>
+                `).join('');
+                return `
+                    <div class="exam-q-item">
+                        <div class="exam-q-title">
+                            <strong>Câu ${q.number}</strong> <span class="exam-q-meta">(${escapeHtml(q.lesson || '')}):</span>
+                            ${formatTextWithLineBreaksHtml(leadText)}
+                        </div>
+                        <div class="exam-tf-list">${itemsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const p3Html = p3List.map(q => `
+                <div class="exam-q-item">
+                    <div class="exam-q-title">
+                        <strong>Câu ${q.number}</strong> <span class="exam-q-meta">(${escapeHtml(q.lesson || '')} – ${escapeHtml(q.level || '')}):</span>
+                        <strong>(${escapeHtml(String(q.points || '1,0 điểm'))})</strong>
+                        ${formatTextWithLineBreaksHtml(q.text || '')}
+                    </div>
+                </div>
+            `).join('');
+
+            // Part I Answer Table (chunked every 12 cols so it never overflows portrait A4)
+            let p1AnsTablesHtml = '';
+            if (p1Count > 0) {
+                const chunkSize = 12;
+                for (let i = 0; i < p1List.length; i += chunkSize) {
+                    const chunk = p1List.slice(i, i + chunkSize);
+                    p1AnsTablesHtml += `
+                        <table class="exam-ans-grid-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 72px;">Câu</th>
+                                    ${chunk.map(q => `<th>${q.number}</th>`).join('')}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Đáp án</strong></td>
+                                    ${chunk.map(q => `<td><strong>${escapeHtml(q.answer || '')}</strong></td>`).join('')}
+                                </tr>
+                            </tbody>
+                        </table>
+                    `;
+                }
+            }
+
+            // Part II Answer Table
+            const p2AnsTableHtml = p2Count > 0 ? `
+                <table class="exam-ans-grid-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 90px;">Lệnh hỏi</th>
+                            ${p2List.map(q => `<th>Câu ${q.number}</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${['a', 'b', 'c', 'd'].map(subKey => `
+                            <tr>
+                                <td><strong>${subKey})</strong></td>
+                                ${p2List.map(q => {
+                                    const it = (q.items || []).find(x => x.key === subKey);
+                                    const isDung = it ? it.isCorrect : true;
+                                    return `<td><strong>${isDung ? 'Đ' : 'S'}</strong></td>`;
+                                }).join('')}
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            ` : '';
+
+            // Section B1: Part I Explanations Table
+            const p1ExplainTableHtml = p1Count > 0 ? `
+                <table class="exam-explain-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 72px;">Câu</th>
+                            <th style="width: 68px;">Đáp án</th>
+                            <th>Giải thích chi tiết đáp án đúng</th>
+                            <th style="width: 155px;">Căn cứ SGK/SGV</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${p1List.map(q => `
+                            <tr>
+                                <td style="text-align: center;"><strong>Câu ${q.number}</strong><br><span style="font-size:9.5pt;">(${escapeHtml(q.level || '')})</span></td>
+                                <td style="text-align: center;"><strong>${escapeHtml(q.answer || '')}</strong></td>
+                                <td style="text-align: justify;">${formatTextWithLineBreaksHtml(q.explanation || 'Theo nội dung trọng tâm bài học.')}</td>
+                                <td style="text-align: left; font-size: 9.5pt;">${escapeHtml(q.citation || `SGK ${monHoc} ${khoiLop}`)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            ` : '';
+
+            // Section B2: Part II Explanations Table
+            const p2ExplainTableHtml = p2Count > 0 ? `
+                <table class="exam-explain-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 58px;">Câu</th>
+                            <th style="width: 82px;">Lệnh hỏi</th>
+                            <th style="width: 66px;">Đáp án</th>
+                            <th>Giải thích chi tiết đáp án đúng/sai</th>
+                            <th style="width: 150px;">Căn cứ SGK/SGV</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${p2List.map(q => {
+                            const items = q.items || [];
+                            return items.map((it, idx) => `
+                                <tr>
+                                    ${idx === 0 ? `<td rowspan="${items.length}" style="text-align: center;"><strong>Câu ${q.number}</strong></td>` : ''}
+                                    <td style="text-align: center;"><strong>${escapeHtml(it.key)})</strong><br><span style="font-size:9pt;">(${escapeHtml(it.level || '')})</span></td>
+                                    <td style="text-align: center;"><strong>${it.isCorrect ? 'Đúng' : 'Sai'}</strong></td>
+                                    <td style="text-align: justify;">${formatTextWithLineBreaksHtml(it.explanation || 'Đối chiếu kiến thức chuẩn SGK.')}</td>
+                                    <td style="text-align: left; font-size: 9.5pt;">${escapeHtml(it.citation || q.citation || `SGK ${monHoc} ${khoiLop}`)}</td>
+                                </tr>
+                            `).join('');
+                        }).join('')}
+                    </tbody>
+                </table>
+            ` : '';
+
+            // Section C: Part III Essay Rubric & Explanation Table
+            const p3RubricRowsHtml = p3List.map(q => {
+                const steps = (q.rubric && q.rubric.length > 0)
+                    ? q.rubric
+                    : [{ step: 'Đáp án chuẩn', detail: q.explanation || 'Theo hướng dẫn chấm của giáo viên.', points: q.points || '1,0', citation: q.citation || `SGK ${monHoc} ${khoiLop}` }];
+                return steps.map((step, sIdx) => {
+                    const showExplainNote = sIdx === steps.length - 1 && q.explanation && !String(step.detail || '').includes(q.explanation);
+                    return `
+                        <tr>
+                            ${sIdx === 0 ? `<td rowspan="${steps.length}" style="text-align: center;"><strong>Câu ${q.number}</strong><br><span style="font-size:9.5pt;">(${escapeHtml(q.level || '')})</span></td>` : ''}
+                            <td style="text-align: justify;">
+                                <strong>${escapeHtml(step.step || 'Yêu cầu')}:</strong> ${formatTextWithLineBreaksHtml(step.detail || '')}
+                                ${showExplainNote ? `<div style="margin-top: 4px; font-style: italic;"><strong>Giải thích / Lưu ý chấm:</strong> ${formatTextWithLineBreaksHtml(q.explanation)}</div>` : ''}
+                            </td>
+                            <td style="text-align: center;"><strong>${typeof step.points === 'number' ? step.points.toFixed(2).replace('.', ',') : escapeHtml(String(step.points || ''))}</strong></td>
+                            <td style="text-align: left; font-size: 9.5pt;">${escapeHtml(step.citation || q.citation || `SGK ${monHoc} ${khoiLop}`)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }).join('');
+
+            const signatureHtml = `
+                <div class="exam-signature-row">
+                    <div class="exam-signature-box">
+                        <div class="exam-signature-title">Giáo viên ra đề</div>
+                        <div class="exam-signature-hint">(Ký, ghi rõ họ và tên)</div>
+                        ${chuKyImg ? `<img src="${chuKyImg}" alt="Chữ ký giáo viên" class="exam-signature-img">` : '<div style="height: 58px;"></div>'}
+                        <div class="exam-teacher-name">${escapeHtml(tenGiaoVien)}</div>
+                    </div>
+                </div>
+            `;
+
+            return `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="utf-8">
+                    <title>Đề minh họa ${escapeHtml(kyKiemTra)} - ${escapeHtml(monHoc)} ${escapeHtml(khoiLop)}</title>
+                    <style>
+                        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+                        @page { size: A4 portrait; margin: 15mm 15mm 18mm 20mm; }
+                        body {
+                            font-family: 'Times New Roman', Times, serif;
+                            font-size: 12.5pt;
+                            line-height: 1.45;
+                            color: #000;
+                            margin: 0;
+                            padding: 0;
+                            background: #fff;
+                        }
+                        .exam-header-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-bottom: 10px;
+                        }
+                        .exam-header-table td {
+                            border: none;
+                            vertical-align: top;
+                            text-align: center;
+                            padding: 2px 6px;
+                        }
+                        .school-sup { font-size: 11pt; text-transform: uppercase; }
+                        .school-name { font-size: 11.5pt; font-weight: bold; text-transform: uppercase; }
+                        .header-divider { width: 110px; height: 1px; background: #000; margin: 4px auto; }
+                        .exam-main-title { font-size: 12.5pt; font-weight: bold; text-transform: uppercase; }
+                        .exam-meta-line { font-size: 11pt; }
+                        .exam-candidate-line {
+                            display: flex;
+                            justify-content: space-between;
+                            border-top: 1px dashed #444;
+                            border-bottom: 1px dashed #444;
+                            padding: 5px 4px;
+                            margin: 8px 0 14px;
+                            font-size: 11.5pt;
+                            font-style: italic;
+                        }
+                        .exam-part-heading {
+                            font-size: 12pt;
+                            font-weight: bold;
+                            text-transform: uppercase;
+                            margin: 14px 0 4px;
+                        }
+                        .exam-part-instruction {
+                            font-style: italic;
+                            font-size: 11.5pt;
+                            margin-bottom: 6px;
+                        }
+                        .exam-grading-note {
+                            font-size: 10.5pt;
+                            font-style: italic;
+                            background: #f5f5f5;
+                            padding: 5px 8px;
+                            margin-bottom: 10px;
+                            border-left: 3px solid #333;
+                        }
+                        .exam-q-item {
+                            margin-bottom: 11px;
+                            page-break-inside: avoid;
+                        }
+                        .exam-q-title {
+                            font-size: 12pt;
+                            line-height: 1.45;
+                            text-align: justify;
+                        }
+                        .exam-q-meta { font-style: italic; font-weight: normal; }
+                        .exam-options-grid-print {
+                            display: grid;
+                            grid-template-columns: 1fr 1fr;
+                            gap: 3px 20px;
+                            margin: 4px 0 0 18px;
+                            font-size: 12pt;
+                        }
+                        .exam-options-stacked-print {
+                            display: block;
+                            margin: 4px 0 0 18px;
+                            font-size: 12pt;
+                        }
+                        .exam-opt-line {
+                            display: block;
+                            margin-bottom: 3px;
+                            line-height: 1.4;
+                        }
+                        .exam-tf-list {
+                            display: block;
+                            margin: 4px 0 0 18px;
+                            font-size: 12pt;
+                        }
+                        .exam-tf-item {
+                            display: block;
+                            margin-bottom: 4px;
+                            line-height: 1.4;
+                            text-align: justify;
+                        }
+                        .tf-level { font-style: italic; }
+                        .exam-end-banner {
+                            text-align: center;
+                            font-weight: bold;
+                            letter-spacing: 1px;
+                            margin: 22px 0 4px;
+                        }
+                        .exam-proctor-note {
+                            text-align: center;
+                            font-style: italic;
+                            font-size: 11pt;
+                            margin-bottom: 20px;
+                        }
+                        .exam-signature-row {
+                            display: flex;
+                            justify-content: flex-end;
+                            margin-top: 14px;
+                            page-break-inside: avoid;
+                        }
+                        .exam-signature-box { text-align: center; min-width: 220px; }
+                        .exam-signature-title { font-weight: bold; font-size: 12pt; }
+                        .exam-signature-hint { font-style: italic; font-size: 10.5pt; margin-bottom: 4px; }
+                        .exam-signature-img { max-height: 68px; margin: 4px auto; display: block; }
+                        .exam-teacher-name { font-weight: bold; font-size: 12pt; margin-top: 4px; }
+                        .exam-page-break { page-break-before: always; }
+                        .answer-sheet-header { text-align: center; margin-bottom: 14px; }
+                        .answer-sheet-header h2 { margin: 0 0 4px; font-size: 13.5pt; text-transform: uppercase; }
+                        .answer-sheet-header p { margin: 2px 0; font-size: 11.5pt; }
+                        .sec-title { font-size: 12pt; font-weight: bold; text-transform: uppercase; margin: 14px 0 6px; }
+                        .subsec-title { font-size: 11.5pt; font-weight: bold; margin: 10px 0 6px; }
+                        .exam-ans-grid-table, .exam-explain-table, .exam-rubric-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin: 6px 0 14px;
+                            font-size: 10.5pt;
+                            page-break-inside: auto;
+                        }
+                        .exam-ans-grid-table th, .exam-ans-grid-table td,
+                        .exam-explain-table th, .exam-explain-table td,
+                        .exam-rubric-table th, .exam-rubric-table td {
+                            border: 1px solid #000 !important;
+                            padding: 5px 7px;
+                            vertical-align: middle;
+                        }
+                        .exam-ans-grid-table th, .exam-ans-grid-table td { text-align: center; }
+                        .exam-ans-grid-table th, .exam-explain-table th, .exam-rubric-table th {
+                            background-color: #eceff4 !important;
+                            font-weight: bold;
+                            text-align: center;
+                        }
+                        .exam-explain-table tr, .exam-rubric-table tr { page-break-inside: avoid; }
+                        @media print { .no-print { display: none !important; } }
+                    </style>
+                </head>
+                <body>
+                    <table class="exam-header-table">
+                        <tr>
+                            <td style="width: 44%;">
+                                <div class="school-sup">${escapeHtml(soGD)}</div>
+                                <div class="school-name">${escapeHtml(truong)}</div>
+                                <div class="header-divider"></div>
+                            </td>
+                            <td style="width: 56%;">
+                                <div class="exam-main-title">ĐỀ MINH HỌA ${escapeHtml(kyKiemTra)}</div>
+                                <div class="exam-meta-line">NĂM HỌC ${escapeHtml(namHoc)}</div>
+                                <div class="exam-meta-line"><strong>Môn: ${escapeHtml(monHoc)} – Lớp ${escapeHtml(khoiLop)}</strong></div>
+                                <div class="exam-meta-line"><em>Thời gian làm bài: ${escapeHtml(thoiGian)} phút (không kể thời gian phát đề)</em></div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div class="exam-candidate-line">
+                        <span>Họ và tên thí sinh: ........................................................................</span>
+                        <span>Số báo danh: ............................</span>
+                    </div>
+
+                    ${p1Count > 0 ? `
+                        <div class="exam-part-heading">PHẦN I. CÂU TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN (${p1ScoreLabel} điểm)</div>
+                        <div class="exam-part-instruction">Thí sinh trả lời ${p1RangeLabel}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.</div>
+                        ${p1Html}
+                    ` : ''}
+
+                    ${p2Count > 0 ? `
+                        <div class="exam-part-heading">PHẦN II. CÂU TRẮC NGHIỆM ĐÚNG – SAI (${p2ScoreLabel} điểm)</div>
+                        <div class="exam-part-instruction">Thí sinh trả lời ${p2RangeLabel}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.</div>
+                        <div class="exam-grading-note">Thang điểm chuẩn CV 7991: Đúng 1 ý được 0,1 điểm; đúng 2 ý được 0,25 điểm; đúng 3 ý được 0,5 điểm; đúng cả 4 ý được 1,0 điểm.</div>
+                        ${p2Html}
+                    ` : ''}
+
+                    ${p3Count > 0 ? `
+                        <div class="exam-part-heading">PHẦN III. CÂU HỎI TỰ LUẬN (${p3ScoreLabel} điểm)</div>
+                        <div class="exam-part-instruction">Thí sinh trả lời ${p3RangeLabel}.</div>
+                        ${p3Html}
+                    ` : ''}
+
+                    <div class="exam-end-banner">------------------- HẾT ĐỀ THI -------------------</div>
+                    <div class="exam-proctor-note">Thí sinh không được sử dụng tài liệu. Cán bộ coi thi không giải thích gì thêm.</div>
+                    ${signatureHtml}
+
+                    <div class="exam-page-break"></div>
+
+                    <div class="answer-sheet-header">
+                        <h2>ĐÁP ÁN VÀ HƯỚNG DẪN CHẤM ĐỀ MINH HỌA</h2>
+                        <p><strong>MÔN: ${escapeHtml(monHoc)} – LỚP ${escapeHtml(khoiLop)} (${escapeHtml(kyKiemTra)})</strong></p>
+                        <p><em>Năm học: ${escapeHtml(namHoc)} | Thời gian làm bài: ${escapeHtml(thoiGian)} phút</em></p>
+                    </div>
+
+                    <div class="sec-title">A. BẢNG ĐÁP ÁN TRẮC NGHIỆM</div>
+                    ${p1Count > 0 ? `<div class="subsec-title">1. Bảng đáp án Phần I (Trắc nghiệm nhiều lựa chọn – ${p1ScoreLabel} điểm)</div>${p1AnsTablesHtml}` : ''}
+                    ${p2Count > 0 ? `<div class="subsec-title">2. Bảng đáp án Phần II (Trắc nghiệm Đúng – Sai – ${p2ScoreLabel} điểm)</div>${p2AnsTableHtml}` : ''}
+
+                    <div class="sec-title">B. GIẢI THÍCH CHI TIẾT ĐÁP ÁN ĐÚNG (CĂN CỨ SGK VÀ SGV)</div>
+                    ${p1Count > 0 ? `<div class="subsec-title">1. Giải thích chi tiết Phần I (${p1ExplainRange}):</div>${p1ExplainTableHtml}` : ''}
+                    ${p2Count > 0 ? `<div class="subsec-title">2. Giải thích chi tiết Phần II (${p2ExplainRange}):</div>${p2ExplainTableHtml}` : ''}
+
+                    ${p3Count > 0 ? `
+                        <div class="sec-title">C. HƯỚNG DẪN CHẤM VÀ THANG ĐIỂM TỰ LUẬN (PHẦN III – ${p3ScoreLabel} ĐIỂM)</div>
+                        <table class="exam-rubric-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 85px;">Câu / Mức độ</th>
+                                    <th>Nội dung đáp án, Lời giải chuẩn &amp; Giải thích chi tiết</th>
+                                    <th style="width: 65px;">Điểm</th>
+                                    <th style="width: 155px;">Căn cứ SGK/SGV</th>
+                                </tr>
+                            </thead>
+                            <tbody>${p3RubricRowsHtml}</tbody>
+                        </table>
+                    ` : ''}
+
+                    ${signatureHtml}
+                </body>
+                </html>
+            `;
+        }
+
         // Builder function for Word A4 Layout Preview
         function buildWordExamPreviewHtml(exam, info, options = {}) {
             const mode = options.mode || previewWordMode || 'paginated';
@@ -7250,22 +7613,23 @@ function renderExportPreviewContent(tab) {
             // Render questions Part I
             let p1Html = '';
             (exam.part1 || []).forEach(q => {
-                const opts = q.options || [];
+                const opts = splitInlineOptionsIfNeeded(q.options || []);
+                const stacked = shouldStackMcOptions(opts);
                 p1Html += `
                     <div class="exam-q-item" id="word_q_${q.id}">
                         <div class="exam-q-title">
                             Câu ${q.number} <span class="exam-q-meta">(${escapeHtml(q.lesson || '')} – ${q.level}):</span> 
-                            <span class="exam-q-text-content ${previewInlineEditActive ? 'preview-inline-editable' : ''}" ${previewInlineEditActive ? 'contenteditable="true"' : ''} data-edit-type="p1_text" data-qid="${q.id}">${escapeHtml(q.text || '')}</span>
+                            <span class="exam-q-text-content ${previewInlineEditActive ? 'preview-inline-editable' : ''}" ${previewInlineEditActive ? 'contenteditable="true"' : ''} data-edit-type="p1_text" data-qid="${q.id}">${formatTextWithLineBreaksHtml(q.text || '')}</span>
                             <span class="word-provenance-badge no-print ms-1"><i class="bi bi-database me-1"></i>${escapeHtml((q.citation || q.lesson || 'Ngân hàng').substring(0, 35))}</span>
                             <span class="btn-group btn-group-sm word-q-actions no-print ms-2">
                                 <button type="button" class="btn btn-primary py-0 px-2 btn-sm fw-semibold" onclick="openDirectPreviewEditModal('${q.id}')" title="Sửa nhanh nội dung câu hỏi"><i class="bi bi-pencil-square me-1"></i>Sửa câu</button>
                                 <button type="button" class="btn btn-outline-info py-0 px-2 btn-sm" onclick="swapBankQuestion('${q.id}')" title="Đổi câu khác cùng mức độ từ Ngân hàng"><i class="bi bi-arrow-repeat"></i> Đổi</button>
                             </span>
                         </div>
-                        <div class="exam-options-grid">
+                        <div class="exam-options-grid ${stacked ? 'exam-options-stacked' : ''}">
                             ${opts.map((opt, oIdx) => `
                                 <div class="exam-opt-item">
-                                    <span class="exam-opt-content ${previewInlineEditActive ? 'preview-inline-editable' : ''}" ${previewInlineEditActive ? 'contenteditable="true"' : ''} data-edit-type="p1_opt" data-qid="${q.id}" data-opt-idx="${oIdx}">${escapeHtml(opt)}</span>
+                                    <span class="exam-opt-content ${previewInlineEditActive ? 'preview-inline-editable' : ''}" ${previewInlineEditActive ? 'contenteditable="true"' : ''} data-edit-type="p1_opt" data-qid="${q.id}" data-opt-idx="${oIdx}">${formatTextWithLineBreaksHtml(opt)}</span>
                                 </div>
                             `).join('')}
                         </div>
@@ -7276,11 +7640,12 @@ function renderExportPreviewContent(tab) {
             // Render questions Part II
             let p2Html = '';
             (exam.part2 || []).forEach(q => {
+                const cleanLead = cleanPart2LeadText(q.lead || q.text || '', q.items);
                 p2Html += `
                     <div class="exam-q-item" id="word_q_${q.id}">
                         <div class="exam-q-title">
                             Câu ${q.number} <span class="exam-q-meta">(${escapeHtml(q.lesson || '')}):</span> 
-                            <span class="exam-q-lead-content ${previewInlineEditActive ? 'preview-inline-editable' : ''}" ${previewInlineEditActive ? 'contenteditable="true"' : ''} data-edit-type="p2_lead" data-qid="${q.id}">${escapeHtml(q.lead || q.text || '')}</span>
+                            <span class="exam-q-lead-content ${previewInlineEditActive ? 'preview-inline-editable' : ''}" ${previewInlineEditActive ? 'contenteditable="true"' : ''} data-edit-type="p2_lead" data-qid="${q.id}">${formatTextWithLineBreaksHtml(cleanLead)}</span>
                             <span class="word-provenance-badge no-print ms-1"><i class="bi bi-database me-1"></i>${escapeHtml((q.citation || q.lesson || 'Ngân hàng').substring(0, 35))}</span>
                             <span class="btn-group btn-group-sm word-q-actions no-print ms-2">
                                 <button type="button" class="btn btn-primary py-0 px-2 btn-sm fw-semibold" onclick="openDirectPreviewEditModal('${q.id}')" title="Sửa nhanh nội dung câu hỏi"><i class="bi bi-pencil-square me-1"></i>Sửa câu</button>
@@ -7291,7 +7656,7 @@ function renderExportPreviewContent(tab) {
                             ${(q.items || []).map(it => `
                                 <div class="exam-tf-item">
                                     <strong>${it.key})</strong> <span class="tf-level">(${it.level})</span> 
-                                    <span class="exam-tf-text-content ${previewInlineEditActive ? 'preview-inline-editable' : ''}" ${previewInlineEditActive ? 'contenteditable="true"' : ''} data-edit-type="p2_item" data-qid="${q.id}" data-subkey="${it.key}">${escapeHtml(it.text)}</span>
+                                    <span class="exam-tf-text-content ${previewInlineEditActive ? 'preview-inline-editable' : ''}" ${previewInlineEditActive ? 'contenteditable="true"' : ''} data-edit-type="p2_item" data-qid="${q.id}" data-subkey="${it.key}">${formatTextWithLineBreaksHtml(it.text || '')}</span>
                                 </div>
                             `).join('')}
                         </div>
@@ -7306,7 +7671,7 @@ function renderExportPreviewContent(tab) {
                     <div class="exam-q-item" id="word_q_${q.id}">
                         <div class="exam-q-title">
                             Câu ${q.number} <span class="exam-q-meta">(${escapeHtml(q.lesson || '')} – ${q.level}):</span> <strong>(${q.points || '1,0 điểm'})</strong> 
-                            <span class="exam-q-text-content ${previewInlineEditActive ? 'preview-inline-editable' : ''}" ${previewInlineEditActive ? 'contenteditable="true"' : ''} data-edit-type="p3_text" data-qid="${q.id}">${escapeHtml(q.text || '')}</span>
+                            <span class="exam-q-text-content ${previewInlineEditActive ? 'preview-inline-editable' : ''}" ${previewInlineEditActive ? 'contenteditable="true"' : ''} data-edit-type="p3_text" data-qid="${q.id}">${formatTextWithLineBreaksHtml(q.text || '')}</span>
                             <span class="word-provenance-badge no-print ms-1"><i class="bi bi-database me-1"></i>${escapeHtml((q.citation || q.lesson || 'Ngân hàng').substring(0, 35))}</span>
                             <span class="btn-group btn-group-sm word-q-actions no-print ms-2">
                                 <button type="button" class="btn btn-primary py-0 px-2 btn-sm fw-semibold" onclick="openDirectPreviewEditModal('${q.id}')" title="Sửa nhanh nội dung câu hỏi"><i class="bi bi-pencil-square me-1"></i>Sửa câu</button>
@@ -7343,46 +7708,82 @@ function renderExportPreviewContent(tab) {
                 trRowsP2 += '</tr>';
             });
 
-            let explainP1Html = '';
-            p1Items.forEach(q => {
-                explainP1Html += `
-                    <div class="exam-explanation-box">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <div class="q-title mb-0">Câu ${q.number} (${escapeHtml(q.lesson || '')} – ${q.level}):</div>
-                            <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 no-print" onclick="openDirectPreviewEditModal('${q.id}')" title="Sửa câu và lời giải"><i class="bi bi-pencil-square me-1"></i>Sửa</button>
-                        </div>
-                        <div class="ans-line">Đáp án đúng: <strong>${q.answer}</strong></div>
-                        <div class="mt-1 ${previewInlineEditActive ? 'preview-inline-editable' : ''}" ${previewInlineEditActive ? 'contenteditable="true"' : ''} data-edit-type="p1_explain" data-qid="${q.id}">${escapeHtml(q.explanation || '')}</div>
-                        <div class="citation-pill"><i class="bi bi-bookmark-check me-1"></i>Căn cứ: ${escapeHtml(q.citation || 'SGK ' + monHoc + ' ' + khoiLop)}</div>
-                    </div>
-                `;
-            });
-
-            let explainP2Html = '';
-            p2Items.forEach(q => {
-                explainP2Html += `
-                    <div class="exam-explanation-box">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <div class="q-title mb-0">Câu ${q.number} (${escapeHtml(q.lesson || '')}):</div>
-                            <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 no-print" onclick="openDirectPreviewEditModal('${q.id}')" title="Sửa câu và lời giải"><i class="bi bi-pencil-square me-1"></i>Sửa</button>
-                        </div>
-                        <div class="mt-2">
-                            ${(q.items || []).map(it => `
-                                <div class="mb-2 pb-1 border-bottom border-light">
-                                    <strong>${it.key}) [${it.isCorrect ? 'ĐÚNG' : 'SAI'}]</strong> (${it.level}): 
-                                    <span class="${previewInlineEditActive ? 'preview-inline-editable' : ''}" ${previewInlineEditActive ? 'contenteditable="true"' : ''} data-edit-type="p2_explain" data-qid="${q.id}" data-subkey="${it.key}">${escapeHtml(it.explanation || '')}</span>
-                                    <div class="citation-pill ms-2"><i class="bi bi-bookmark-check me-1"></i>Căn cứ: ${escapeHtml(it.citation || 'SGK ' + monHoc + ' ' + khoiLop)}</div>
-                                </div>
+            const explainP1Html = p1Items.length > 0 ? `
+                <div class="table-responsive mb-3">
+                    <table class="exam-explain-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 78px;">Câu</th>
+                                <th style="width: 68px;">Đáp án</th>
+                                <th>Giải thích chi tiết đáp án đúng</th>
+                                <th style="width: 170px;">Căn cứ SGK/SGV</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${p1Items.map(q => `
+                                <tr>
+                                    <td class="text-center">
+                                        <strong>Câu ${q.number}</strong><br><small class="text-muted">(${escapeHtml(q.level || '')})</small>
+                                        <div class="mt-1 no-print">
+                                            <button type="button" class="btn btn-outline-primary btn-xs py-0 px-1" onclick="openDirectPreviewEditModal('${q.id}')" title="Sửa câu và lời giải"><i class="bi bi-pencil"></i> Sửa</button>
+                                        </div>
+                                    </td>
+                                    <td class="text-center fw-bold text-primary">${escapeHtml(q.answer || '')}</td>
+                                    <td style="text-align: justify;">
+                                        <span class="${previewInlineEditActive ? 'preview-inline-editable' : ''}" ${previewInlineEditActive ? 'contenteditable="true"' : ''} data-edit-type="p1_explain" data-qid="${q.id}">${formatTextWithLineBreaksHtml(q.explanation || 'Theo nội dung trọng tâm bài học.')}</span>
+                                    </td>
+                                    <td style="font-size: 9.5pt;">${escapeHtml(q.citation || 'SGK ' + monHoc + ' ' + khoiLop)}</td>
+                                </tr>
                             `).join('')}
-                        </div>
-                    </div>
-                `;
-            });
+                        </tbody>
+                    </table>
+                </div>
+            ` : '';
+
+            const explainP2Html = p2Items.length > 0 ? `
+                <div class="table-responsive mb-3">
+                    <table class="exam-explain-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 64px;">Câu</th>
+                                <th style="width: 82px;">Lệnh hỏi</th>
+                                <th style="width: 66px;">Đáp án</th>
+                                <th>Giải thích chi tiết đáp án đúng/sai</th>
+                                <th style="width: 165px;">Căn cứ SGK/SGV</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${p2Items.map(q => {
+                                const items = q.items || [];
+                                return items.map((it, idx) => `
+                                    <tr>
+                                        ${idx === 0 ? `<td rowspan="${items.length}" class="text-center">
+                                            <strong>Câu ${q.number}</strong>
+                                            <div class="mt-1 no-print">
+                                                <button type="button" class="btn btn-outline-primary btn-xs py-0 px-1" onclick="openDirectPreviewEditModal('${q.id}')" title="Sửa câu và lời giải"><i class="bi bi-pencil"></i> Sửa</button>
+                                            </div>
+                                        </td>` : ''}
+                                        <td class="text-center"><strong>${escapeHtml(it.key)})</strong><br><small class="text-muted">(${escapeHtml(it.level || '')})</small></td>
+                                        <td class="text-center fw-bold ${it.isCorrect ? 'text-success' : 'text-danger'}">${it.isCorrect ? 'Đúng' : 'Sai'}</td>
+                                        <td style="text-align: justify;">
+                                            <span class="${previewInlineEditActive ? 'preview-inline-editable' : ''}" ${previewInlineEditActive ? 'contenteditable="true"' : ''} data-edit-type="p2_explain" data-qid="${q.id}" data-subkey="${it.key}">${formatTextWithLineBreaksHtml(it.explanation || 'Đối chiếu kiến thức chuẩn SGK.')}</span>
+                                        </td>
+                                        <td style="font-size: 9.5pt;">${escapeHtml(it.citation || q.citation || 'SGK ' + monHoc + ' ' + khoiLop)}</td>
+                                    </tr>
+                                `).join('');
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            ` : '';
 
             let trRubricHtml = '';
             (exam.part3 || []).forEach(q => {
-                const rubricSteps = q.rubric || [];
+                const rubricSteps = (q.rubric && q.rubric.length > 0)
+                    ? q.rubric
+                    : [{ step: 'Đáp án chuẩn', detail: q.explanation || 'Theo hướng dẫn chấm.', points: q.points || '1,0', citation: q.citation || 'SGK ' + monHoc + ' ' + khoiLop }];
                 rubricSteps.forEach((step, sIdx) => {
+                    const showExplain = sIdx === rubricSteps.length - 1 && q.explanation && !String(step.detail || '').includes(q.explanation);
                     trRubricHtml += `
                         <tr>
                             ${sIdx === 0 ? `<td class="col-cau" rowspan="${rubricSteps.length}">
@@ -7391,12 +7792,13 @@ function renderExportPreviewContent(tab) {
                                     <button type="button" class="btn btn-outline-primary btn-xs py-0 px-1" onclick="openDirectPreviewEditModal('${q.id}')" title="Sửa câu và barem chấm"><i class="bi bi-pencil"></i> Sửa</button>
                                 </div>
                             </td>` : ''}
-                            <td>
+                            <td style="text-align: justify;">
                                 <strong>${escapeHtml(step.step || '')}:</strong> 
-                                <span class="${previewInlineEditActive ? 'preview-inline-editable' : ''}" ${previewInlineEditActive ? 'contenteditable="true"' : ''} data-edit-type="p3_rubric" data-qid="${q.id}" data-step-idx="${sIdx}">${escapeHtml(step.detail || '')}</span>
+                                <span class="${previewInlineEditActive ? 'preview-inline-editable' : ''}" ${previewInlineEditActive ? 'contenteditable="true"' : ''} data-edit-type="p3_rubric" data-qid="${q.id}" data-step-idx="${sIdx}">${formatTextWithLineBreaksHtml(step.detail || '')}</span>
+                                ${showExplain ? `<div class="mt-1 fst-italic"><strong>Giải thích / Lưu ý chấm:</strong> ${formatTextWithLineBreaksHtml(q.explanation)}</div>` : ''}
                             </td>
                             <td class="col-diem text-primary fw-bold">${step.points && step.points.toFixed ? step.points.toFixed(1) : step.points}</td>
-                            <td class="col-cancu">${escapeHtml(step.citation || 'SGK ' + monHoc + ' ' + khoiLop)}</td>
+                            <td class="col-cancu">${escapeHtml(step.citation || q.citation || 'SGK ' + monHoc + ' ' + khoiLop)}</td>
                         </tr>
                     `;
                 });
@@ -9220,6 +9622,7 @@ window.createContentCells = createContentCells;
 window.updateTopicName = updateTopicName;
 window.updateContentName = updateContentName;
 window.updateValue = updateValue;
+window.handleMatrixInputVisual = handleMatrixInputVisual;
 window.calculateMatrix = calculateMatrix;
 window.validateDifficultyBalance = validateDifficultyBalance;
 window.autoCalculateAll = autoCalculateAll;
@@ -9295,6 +9698,7 @@ window.setPreviewWordScope = setPreviewWordScope;
 window.togglePreviewChecklist = togglePreviewChecklist;
 window.swapBankQuestion = swapBankQuestion;
 window.buildWordExamPreviewHtml = buildWordExamPreviewHtml;
+window.buildOfficialExamPrintHtml = buildOfficialExamPrintHtml;
 window.openDirectPreviewEditModal = openDirectPreviewEditModal;
 window.saveDirectPreviewEdit = saveDirectPreviewEdit;
 window.toggleDirectInlineEditMode = toggleDirectInlineEditMode;

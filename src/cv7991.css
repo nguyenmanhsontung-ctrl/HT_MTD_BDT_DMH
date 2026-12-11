@@ -236,6 +236,92 @@
             background: #93c5fd;
             color: #1f2937;
         }
+
+        /* 4 Distinct Assessment Zone Colors in Matrix */
+        .matrix-table thead th.matrix-zone-mc-head {
+            background: #1d4ed8 !important;
+            color: #ffffff !important;
+        }
+        .matrix-table thead th.matrix-zone-mc-sub {
+            background: #dbeafe !important;
+            color: #1e3a8a !important;
+        }
+        .matrix-table td.matrix-zone-mc {
+            background-color: #f4f8ff;
+        }
+        .matrix-table tfoot td.matrix-zone-mc {
+            background-color: #dbeafe !important;
+            color: #1e3a8a;
+        }
+
+        .matrix-table thead th.matrix-zone-tf-head {
+            background: #0f766e !important;
+            color: #ffffff !important;
+        }
+        .matrix-table thead th.matrix-zone-tf-sub {
+            background: #ccfbf1 !important;
+            color: #134e4a !important;
+        }
+        .matrix-table td.matrix-zone-tf {
+            background-color: #f2fbfa;
+        }
+        .matrix-table tfoot td.matrix-zone-tf {
+            background-color: #ccfbf1 !important;
+            color: #134e4a;
+        }
+
+        .matrix-table thead th.matrix-zone-sa-head {
+            background: #b45309 !important;
+            color: #ffffff !important;
+        }
+        .matrix-table thead th.matrix-zone-sa-sub {
+            background: #fef3c7 !important;
+            color: #78350f !important;
+        }
+        .matrix-table td.matrix-zone-sa {
+            background-color: #fffdf2;
+        }
+        .matrix-table tfoot td.matrix-zone-sa {
+            background-color: #fef3c7 !important;
+            color: #78350f;
+        }
+
+        .matrix-table thead th.matrix-zone-e-head {
+            background: #6d28d9 !important;
+            color: #ffffff !important;
+        }
+        .matrix-table thead th.matrix-zone-e-sub {
+            background: #ede9fe !important;
+            color: #4c1d95 !important;
+        }
+        .matrix-table td.matrix-zone-e {
+            background-color: #f8f5ff;
+        }
+        .matrix-table tfoot td.matrix-zone-e {
+            background-color: #ede9fe !important;
+            color: #4c1d95;
+        }
+
+        /* Non-zero active cell highlighting per zone */
+        .matrix-table td.matrix-cell-nonzero {
+            transition: background-color 0.22s ease, box-shadow 0.22s ease;
+        }
+        .matrix-table td.matrix-zone-mc.matrix-cell-nonzero {
+            background-color: #bfdbfe !important;
+            box-shadow: inset 0 0 0 1px #2563eb;
+        }
+        .matrix-table td.matrix-zone-tf.matrix-cell-nonzero {
+            background-color: #99f6e4 !important;
+            box-shadow: inset 0 0 0 1px #0d9488;
+        }
+        .matrix-table td.matrix-zone-sa.matrix-cell-nonzero {
+            background-color: #fde68a !important;
+            box-shadow: inset 0 0 0 1px #d97706;
+        }
+        .matrix-table td.matrix-zone-e.matrix-cell-nonzero {
+            background-color: #ddd6fe !important;
+            box-shadow: inset 0 0 0 1px #7c3aed;
+        }
         
         .matrix-table tbody tr:hover {
             background: #f9fafb;
@@ -252,18 +338,75 @@
         }
         
         .matrix-table input[type="number"] {
-            width: 45px;
+            width: 46px;
             padding: 4px;
             border: 1px solid #d1d5db;
-            border-radius: 4px;
+            border-radius: 5px;
             text-align: center;
             font-size: 0.85rem;
+            background-color: rgba(255, 255, 255, 0.85);
+            color: #6b7280;
+            transition: all 0.2s ease;
+        }
+
+        .matrix-table input[type="number"].matrix-input-nonzero {
+            font-weight: 700;
+            color: #0f172a;
+            background-color: #ffffff;
+            border-width: 2px;
+            transform: scale(1.03);
+        }
+        .matrix-table td.matrix-zone-mc input[type="number"].matrix-input-nonzero {
+            border-color: #1d4ed8;
+            color: #1e3a8a;
+            box-shadow: 0 1px 4px rgba(29, 78, 216, 0.22);
+        }
+        .matrix-table td.matrix-zone-tf input[type="number"].matrix-input-nonzero {
+            border-color: #0f766e;
+            color: #134e4a;
+            box-shadow: 0 1px 4px rgba(15, 118, 110, 0.22);
+        }
+        .matrix-table td.matrix-zone-sa input[type="number"].matrix-input-nonzero {
+            border-color: #d97706;
+            color: #78350f;
+            box-shadow: 0 1px 4px rgba(217, 119, 6, 0.22);
+        }
+        .matrix-table td.matrix-zone-e input[type="number"].matrix-input-nonzero {
+            border-color: #7c3aed;
+            color: #4c1d95;
+            box-shadow: 0 1px 4px rgba(124, 58, 237, 0.22);
         }
         
         .matrix-table input[type="number"]:focus {
             outline: none;
             border-color: var(--primary-color);
             box-shadow: 0 0 0 2px rgba(26, 86, 219, 0.2);
+        }
+
+        .matrix-zone-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            align-items: center;
+            padding: 8px 14px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 0.82rem;
+            margin-bottom: 12px;
+        }
+        .matrix-zone-legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+        .matrix-zone-swatch {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            display: inline-block;
+            border: 1px solid rgba(0, 0, 0, 0.2);
         }
         
         .matrix-table input[type="text"] {
@@ -1185,25 +1328,71 @@ body { box-sizing: border-box; }
 }
 
 /* Exam Answer Tables */
-.exam-answer-table {
+.exam-answer-table,
+.exam-ans-grid-table {
     width: 100%;
     border-collapse: collapse;
-    margin: 12px 0 20px 0;
+    margin: 10px 0 18px 0;
     font-size: 10.5pt;
     text-align: center;
+    font-family: 'Times New Roman', serif;
 }
 
 .exam-answer-table th,
-.exam-answer-table td {
-    border: 1px solid #111827;
+.exam-answer-table td,
+.exam-ans-grid-table th,
+.exam-ans-grid-table td {
+    border: 1px solid #111827 !important;
     padding: 6px 8px;
     text-align: center;
+    vertical-align: middle;
 }
 
-.exam-answer-table th {
-    background-color: #f3f4f6;
+.exam-answer-table th,
+.exam-ans-grid-table th {
+    background-color: #f1f5f9;
     font-weight: 700;
     color: #111827;
+}
+
+.exam-explain-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 20px 0;
+    font-size: 10.5pt;
+    font-family: 'Times New Roman', serif;
+}
+
+.exam-explain-table th,
+.exam-explain-table td {
+    border: 1px solid #111827 !important;
+    padding: 7px 9px;
+    vertical-align: top;
+    line-height: 1.45;
+}
+
+.exam-explain-table th {
+    background-color: #f1f5f9;
+    font-weight: 700;
+    text-align: center;
+    color: #111827;
+}
+
+.exam-options-grid.exam-options-stacked {
+    grid-template-columns: 1fr;
+}
+
+.exam-tf-list {
+    margin-top: 6px;
+    padding-left: 20px;
+    display: block;
+}
+
+.exam-tf-item {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 11pt;
+    line-height: 1.5;
 }
 
 .exam-explanation-box {
@@ -1246,29 +1435,31 @@ body { box-sizing: border-box; }
     border-collapse: collapse;
     margin: 14px 0 24px 0;
     font-size: 10.5pt;
+    font-family: 'Times New Roman', serif;
 }
 
 .exam-rubric-table th,
 .exam-rubric-table td {
-    border: 1px solid #111827;
+    border: 1px solid #111827 !important;
     padding: 8px 10px;
     vertical-align: top;
+    line-height: 1.45;
 }
 
 .exam-rubric-table th {
-    background-color: #f3f4f6;
+    background-color: #f1f5f9;
     font-weight: 700;
     text-align: center;
 }
 
 .exam-rubric-table .col-cau {
-    width: 70px;
+    width: 75px;
     text-align: center;
     font-weight: 700;
 }
 
 .exam-rubric-table .col-diem {
-    width: 65px;
+    width: 70px;
     text-align: center;
     font-weight: 700;
 }

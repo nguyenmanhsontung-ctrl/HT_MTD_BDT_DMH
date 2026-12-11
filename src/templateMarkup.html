@@ -149,8 +149,16 @@
        <button class="btn btn-primary" onclick="addTopic()"> <i class="bi bi-plus-circle me-2"></i>Thêm chủ đề </button> <button class="btn btn-success" onclick="calculateMatrix()"> <i class="bi bi-calculator me-2"></i>Tính toán lại </button> <button class="btn btn-outline-primary" onclick="saveMatrix()"> <i class="bi bi-save me-2"></i>Lưu ma trận </button> <button class="btn btn-info text-white" onclick="printDocument('matrix')"> <i class="bi bi-printer me-2"></i>In Ma trận đề </button> <button class="btn btn-outline-danger" onclick="resetMatrix()"> <i class="bi bi-arrow-counterclockwise me-2"></i>Đặt lại </button>
       </div><!-- Dynamic Official Header Banner -->
       <div id="matrixOfficialHeaderBanner" class="official-export-header border rounded p-3 mb-3 bg-light"></div><!-- Score Distribution Info -->
-      <div class="alert alert-info mb-3">
+      <div class="alert alert-info mb-2">
        <i class="bi bi-info-circle me-2"></i> <strong>Phân bố điểm tiêu chuẩn:</strong> Trắc nghiệm nhiều lựa chọn: 30% | Đúng-Sai: 20% | Trả lời ngắn: 20% | Tự luận: 30%
+      </div>
+      <div class="matrix-zone-legend no-print">
+       <span class="text-secondary fw-semibold me-1"><i class="bi bi-palette me-1"></i>Phân biệt vùng ma trận:</span>
+       <span class="matrix-zone-legend-item"><span class="matrix-zone-swatch" style="background:#1d4ed8;"></span> Nhiều lựa chọn</span>
+       <span class="matrix-zone-legend-item"><span class="matrix-zone-swatch" style="background:#0f766e;"></span> Đúng – Sai</span>
+       <span class="matrix-zone-legend-item"><span class="matrix-zone-swatch" style="background:#b45309;"></span> Trả lời ngắn</span>
+       <span class="matrix-zone-legend-item"><span class="matrix-zone-swatch" style="background:#6d28d9;"></span> Tự luận</span>
+       <span class="ms-auto text-muted small"><i class="bi bi-stars text-primary me-1"></i>Ô nhập có giá trị &gt; 0 sẽ tự động tô màu nổi bật</span>
       </div>
       <div class="matrix-table-container">
        <table class="matrix-table" id="matrixTable">
@@ -171,26 +179,26 @@
          </tr><!-- Row 2 -->
          <tr>
           <th colspan="9">TNKQ</th>
-          <th colspan="3">Tự luận</th>
+          <th colspan="3" class="matrix-zone-e-head">Tự luận</th>
          </tr><!-- Row 3 -->
          <tr>
-          <th colspan="3">Nhiều lựa chọn</th>
-          <th colspan="3">Đúng – Sai</th>
-          <th colspan="3">Trả lời ngắn</th>
-          <th rowspan="2">Biết</th>
-          <th rowspan="2">Hiểu</th>
-          <th rowspan="2">Vận dụng</th>
+          <th colspan="3" class="matrix-zone-mc-head">Nhiều lựa chọn</th>
+          <th colspan="3" class="matrix-zone-tf-head">Đúng – Sai</th>
+          <th colspan="3" class="matrix-zone-sa-head">Trả lời ngắn</th>
+          <th rowspan="2" class="matrix-zone-e-sub">Biết</th>
+          <th rowspan="2" class="matrix-zone-e-sub">Hiểu</th>
+          <th rowspan="2" class="matrix-zone-e-sub">Vận dụng</th>
          </tr><!-- Row 4 -->
          <tr>
-          <th>Biết</th>
-          <th>Hiểu</th>
-          <th>VD</th>
-          <th>Biết</th>
-          <th>Hiểu</th>
-          <th>VD</th>
-          <th>Biết</th>
-          <th>Hiểu</th>
-          <th>VD</th>
+          <th class="matrix-zone-mc-sub">Biết</th>
+          <th class="matrix-zone-mc-sub">Hiểu</th>
+          <th class="matrix-zone-mc-sub">VD</th>
+          <th class="matrix-zone-tf-sub">Biết</th>
+          <th class="matrix-zone-tf-sub">Hiểu</th>
+          <th class="matrix-zone-tf-sub">VD</th>
+          <th class="matrix-zone-sa-sub">Biết</th>
+          <th class="matrix-zone-sa-sub">Hiểu</th>
+          <th class="matrix-zone-sa-sub">VD</th>
          </tr>
         </thead>
         <tbody id="matrixBody">
@@ -199,37 +207,37 @@
         <tfoot>
          <tr class="total-row">
           <td colspan="3"><strong>Tổng số câu</strong></td>
-          <td id="totalMC1">0</td>
-          <td id="totalMC2">0</td>
-          <td id="totalMC3">0</td>
-          <td id="totalTF1">0</td>
-          <td id="totalTF2">0</td>
-          <td id="totalTF3">0</td>
-          <td id="totalSA1">0</td>
-          <td id="totalSA2">0</td>
-          <td id="totalSA3">0</td>
-          <td id="totalE1">0</td>
-          <td id="totalE2">0</td>
-          <td id="totalE3">0</td>
+          <td id="totalMC1" class="matrix-zone-mc">0</td>
+          <td id="totalMC2" class="matrix-zone-mc">0</td>
+          <td id="totalMC3" class="matrix-zone-mc">0</td>
+          <td id="totalTF1" class="matrix-zone-tf">0</td>
+          <td id="totalTF2" class="matrix-zone-tf">0</td>
+          <td id="totalTF3" class="matrix-zone-tf">0</td>
+          <td id="totalSA1" class="matrix-zone-sa">0</td>
+          <td id="totalSA2" class="matrix-zone-sa">0</td>
+          <td id="totalSA3" class="matrix-zone-sa">0</td>
+          <td id="totalE1" class="matrix-zone-e">0</td>
+          <td id="totalE2" class="matrix-zone-e">0</td>
+          <td id="totalE3" class="matrix-zone-e">0</td>
           <td id="grandTotal">0</td>
           <td colspan="2" style="text-align: center;"><strong id="totalScoreDisplay">0.00 điểm</strong></td>
          </tr>
          <tr class="total-row">
           <td colspan="3"><strong>Tổng số điểm</strong></td>
-          <td colspan="3" id="totalScoreMC">0</td>
-          <td colspan="3" id="totalScoreTF">0</td>
-          <td colspan="3" id="totalScoreSA">0</td>
-          <td colspan="3" id="totalScoreE">0</td>
+          <td colspan="3" id="totalScoreMC" class="matrix-zone-mc">0</td>
+          <td colspan="3" id="totalScoreTF" class="matrix-zone-tf">0</td>
+          <td colspan="3" id="totalScoreSA" class="matrix-zone-sa">0</td>
+          <td colspan="3" id="totalScoreE" class="matrix-zone-e">0</td>
           <td id="grandTotalScore">10</td>
           <td colspan="2" style="text-align: center;"><strong>100%</strong></td>
          </tr>
          <tr class="total-row">
           <td colspan="3"><strong>Tỉ lệ % theo loại</strong></td>
-          <td colspan="3" id="percentMC">30%</td>
-          <td colspan="3" id="percentTF">20%</td>
-          <td colspan="3" id="percentSA">20%</td>
-          <td colspan="3" id="percentE">30%</td>
-          <td colspan="2" style="text-align: center;">100%</td>
+          <td colspan="3" id="percentMC" class="matrix-zone-mc">30%</td>
+          <td colspan="3" id="percentTF" class="matrix-zone-tf">20%</td>
+          <td colspan="3" id="percentSA" class="matrix-zone-sa">20%</td>
+          <td colspan="3" id="percentE" class="matrix-zone-e">30%</td>
+          <td colspan="3" style="text-align: center;">100%</td>
          </tr>
         </tfoot>
        </table>
