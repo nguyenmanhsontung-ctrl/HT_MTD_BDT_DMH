@@ -1431,12 +1431,12 @@ function addTopic() {
 function formatRequirementText(raw) {
     if (!raw || typeof raw !== "string") return "";
 
-    // Normalize diacriticless variants and inline headers
+    // Normalize diacriticless variants and inline headers, preserving optional question-count breakdown "(...)"
     const prepared = raw
-        .replace(/(?<=(?:^|\n|[\.\;\!\?]))\s*(?:-\s*)?(nhận biết|nhan biet|biết|biet)\s*:\s*/gi, "\n###HEADER:biet###\n")
-        .replace(/(?<=(?:^|\n|[\.\;\!\?]))\s*(?:-\s*)?(thông hiểu|thong hieu|hiểu|hieu)\s*:\s*/gi, "\n###HEADER:hieu###\n")
-        .replace(/(?<=(?:^|\n|[\.\;\!\?]))\s*(?:-\s*)?(vận dụng cao|van dung cao)\s*:\s*/gi, "\n###HEADER:vandungcao###\n")
-        .replace(/(?<=(?:^|\n|[\.\;\!\?]))\s*(?:-\s*)?(vận dụng|van dung)\s*:\s*/gi, "\n###HEADER:vandung###\n");
+        .replace(/(?<=(?:^|\n|[\.\;\!\?]))\s*(?:-\s*)?(nhận biết|nhan biet|biết|biet)(\s*\([^)\n]*\))?\s*:\s*/gi, (_, _lbl, meta) => `\n###HEADER:biet|${(meta || '').trim()}###\n`)
+        .replace(/(?<=(?:^|\n|[\.\;\!\?]))\s*(?:-\s*)?(thông hiểu|thong hieu|hiểu|hieu)(\s*\([^)\n]*\))?\s*:\s*/gi, (_, _lbl, meta) => `\n###HEADER:hieu|${(meta || '').trim()}###\n`)
+        .replace(/(?<=(?:^|\n|[\.\;\!\?]))\s*(?:-\s*)?(vận dụng cao|van dung cao)(\s*\([^)\n]*\))?\s*:\s*/gi, (_, _lbl, meta) => `\n###HEADER:vandungcao|${(meta || '').trim()}###\n`)
+        .replace(/(?<=(?:^|\n|[\.\;\!\?]))\s*(?:-\s*)?(vận dụng|van dung)(\s*\([^)\n]*\))?\s*:\s*/gi, (_, _lbl, meta) => `\n###HEADER:vandung|${(meta || '').trim()}###\n`);
 
     const lines = prepared.split(/\r?\n/);
     const result = [];
@@ -1452,11 +1452,14 @@ function formatRequirementText(raw) {
         }
 
         if (trimmed.startsWith("###HEADER:")) {
-            const type = trimmed.replace(/###HEADER:|###/g, "");
-            let label = "- Nhận biết:";
-            if (type === "hieu") label = "- Thông hiểu:";
-            else if (type === "vandungcao") label = "- Vận dụng cao:";
-            else if (type === "vandung") label = "- Vận dụng:";
+            const payload = trimmed.replace(/^###HEADER:|###$/g, "");
+            const [type, meta = ""] = payload.split("|");
+            let baseLabel = "- Nhận biết";
+            if (type === "hieu") baseLabel = "- Thông hiểu";
+            else if (type === "vandungcao") baseLabel = "- Vận dụng cao";
+            else if (type === "vandung") baseLabel = "- Vận dụng";
+
+            const label = meta ? `${baseLabel} ${meta}:` : `${baseLabel}:`;
 
             if (result.length > 0 && result[result.length - 1] !== "") {
                 result.push("");
@@ -1467,13 +1470,16 @@ function formatRequirementText(raw) {
         }
 
         // Direct header match if already on own line
-        const headerMatch = trimmed.match(/^(?:-\s*)?(nhận biết|thông hiểu|vận dụng cao|vận dụng|biết|hiểu)\s*:?\s*$/i);
+        const headerMatch = trimmed.match(/^(?:-\s*)?(nhận biết|thông hiểu|vận dụng cao|vận dụng|biết|hiểu)(\s*\([^)]*\))?\s*:?\s*$/i);
         if (headerMatch) {
             const term = headerMatch[1].toLowerCase();
-            let label = "- Nhận biết:";
-            if (term.includes("thông hiểu") || term === "hiểu") label = "- Thông hiểu:";
-            else if (term.includes("vận dụng cao")) label = "- Vận dụng cao:";
-            else if (term.includes("vận dụng")) label = "- Vận dụng:";
+            const meta = (headerMatch[2] || "").trim();
+            let baseLabel = "- Nhận biết";
+            if (term.includes("thông hiểu") || term === "hiểu") baseLabel = "- Thông hiểu";
+            else if (term.includes("vận dụng cao")) baseLabel = "- Vận dụng cao";
+            else if (term.includes("vận dụng")) baseLabel = "- Vận dụng";
+
+            const label = meta ? `${baseLabel} ${meta}:` : `${baseLabel}:`;
 
             if (result.length > 0 && result[result.length - 1] !== "") {
                 result.push("");
@@ -1514,7 +1520,7 @@ function formatRequirementHtml(text) {
     return lines.map(line => {
         const trimmed = line.trim();
         if (!trimmed) return '<div style="height: 6px;"></div>';
-        if (/^(?:-\s*)?(nhận biết|thông hiểu|vận dụng cao|vận dụng|biết|hiểu):/i.test(trimmed)) {
+        if (/^(?:-\s*)?(nhận biết|thông hiểu|vận dụng cao|vận dụng|biết|hiểu)(?:\s*\([^)]*\))?:/i.test(trimmed)) {
             return '<div style="font-weight: 700; color: #1e3a8a; margin-top: 6px; margin-bottom: 2px; text-align: left;">' + escapeHtml(trimmed) + '</div>';
         }
         if (/^[•\-+*]/.test(trimmed)) {
@@ -1561,19 +1567,237 @@ function formatAllRequirements() {
 
         function extractLessonOrTopicNumber(str) {
             const norm = normalizeViForMatch(str);
-            const m = norm.match(/\b(?:bai|chu de|chuong|phan)\s*(\d+)\b/);
-            if (m) return m[1];
+            const lessonM = norm.match(/^(?:bai|tiet|chuyen de)\s*(\d+)\b/);
+            if (lessonM) return lessonM[1];
+            const anyLessonM = norm.match(/\b(?:bai|tiet|chuyen de)\s*(\d+)\b/);
+            if (anyLessonM) return anyLessonM[1];
+            const topicM = norm.match(/^(?:chu de|chuong|phan)\s*(\d+)\b/);
+            if (topicM) return topicM[1];
             const lead = norm.match(/^(\d+)\b/);
             return lead ? lead[1] : null;
+        }
+
+        function getAllMatrixAndSpecLessonNames() {
+            const names = new Set();
+            if (appState.matrixData && Array.isArray(appState.matrixData.topics)) {
+                appState.matrixData.topics.forEach(t => {
+                    (t.contents || []).forEach(c => {
+                        if (c && c.name) names.add(String(c.name).trim());
+                    });
+                });
+            }
+            if (appState.specificationData && Array.isArray(appState.specificationData.rows)) {
+                appState.specificationData.rows.forEach(r => {
+                    if (r && r.contentName) names.add(String(r.contentName).trim());
+                });
+            }
+            return Array.from(names).filter(Boolean);
         }
 
         function isGenericBoilerplateSpec(text, contentName) {
             const t = String(text || '').trim();
             if (!t) return true;
             return (
-                t.includes('Nêu được các khái niệm, định nghĩa cơ bản về ' + contentName) &&
-                t.includes('Giải thích và phân biệt được các đặc điểm, nguyên lý hoạt động của ' + contentName)
+                (t.includes('Nêu được các khái niệm, định nghĩa cơ bản về ' + contentName) &&
+                t.includes('Giải thích và phân biệt được các đặc điểm, nguyên lý hoạt động của ' + contentName)) ||
+                t.includes('(Ma trận hiện đang để 0 câu hỏi cho bài học này') ||
+                t.includes('[Chưa có tài liệu minh chứng khớp trực tiếp — gợi ý theo chuẩn CV 7991]')
             );
+        }
+
+        function areSpecValuesEqual(a, b) {
+            const keys = ['mc1', 'mc2', 'mc3', 'tf1', 'tf2', 'tf3', 'sa1', 'sa2', 'sa3', 'e1', 'e2', 'e3'];
+            const va = a || {};
+            const vb = b || {};
+            return keys.every(k => (parseInt(va[k]) || 0) === (parseInt(vb[k]) || 0));
+        }
+
+        function formatMatrixBreakdownBadgeText(values) {
+            const v = values || {};
+            const mc = (parseInt(v.mc1) || 0) + (parseInt(v.mc2) || 0) + (parseInt(v.mc3) || 0);
+            const tf = (parseInt(v.tf1) || 0) + (parseInt(v.tf2) || 0) + (parseInt(v.tf3) || 0);
+            const sa = (parseInt(v.sa1) || 0) + (parseInt(v.sa2) || 0) + (parseInt(v.sa3) || 0);
+            const e = (parseInt(v.e1) || 0) + (parseInt(v.e2) || 0) + (parseInt(v.e3) || 0);
+            const b = (parseInt(v.mc1) || 0) + (parseInt(v.tf1) || 0) + (parseInt(v.sa1) || 0) + (parseInt(v.e1) || 0);
+            const h = (parseInt(v.mc2) || 0) + (parseInt(v.tf2) || 0) + (parseInt(v.sa2) || 0) + (parseInt(v.e2) || 0);
+            const vd = (parseInt(v.mc3) || 0) + (parseInt(v.tf3) || 0) + (parseInt(v.sa3) || 0) + (parseInt(v.e3) || 0);
+            const total = b + h + vd;
+            if (total === 0) return 'Ma trận: 0 câu';
+            const parts = [];
+            if (mc > 0) parts.push(`${mc} NL`);
+            if (tf > 0) parts.push(`${tf} ý Đ-S`);
+            if (sa > 0) parts.push(`${sa} TLN`);
+            if (e > 0) parts.push(`${e} TL`);
+            return `Khớp Ma trận (${total}): ${parts.join(' · ')} [B:${b} | H:${h} | VD:${vd}]`;
+        }
+
+        function buildLevelQuestionSlots(values, levelSuffix) {
+            const v = values || {};
+            const mc = parseInt(v[`mc${levelSuffix}`]) || 0;
+            const tf = parseInt(v[`tf${levelSuffix}`]) || 0;
+            const sa = parseInt(v[`sa${levelSuffix}`]) || 0;
+            const e = parseInt(v[`e${levelSuffix}`]) || 0;
+
+            const slots = [];
+            const summaryParts = [];
+            if (mc > 0) {
+                summaryParts.push(`${mc} Nhiều lựa chọn`);
+                for (let i = 1; i <= mc; i++) slots.push({ type: 'mc', tag: mc > 1 ? `Nhiều lựa chọn – Câu ${i}` : 'Nhiều lựa chọn' });
+            }
+            if (tf > 0) {
+                summaryParts.push(`${tf} ý Đúng – Sai`);
+                for (let i = 1; i <= tf; i++) slots.push({ type: 'tf', tag: tf > 1 ? `Đúng – Sai – Ý ${i}` : 'Đúng – Sai' });
+            }
+            if (sa > 0) {
+                summaryParts.push(`${sa} Trả lời ngắn`);
+                for (let i = 1; i <= sa; i++) slots.push({ type: 'sa', tag: sa > 1 ? `Trả lời ngắn – Câu ${i}` : 'Trả lời ngắn' });
+            }
+            if (e > 0) {
+                summaryParts.push(`${e} Tự luận`);
+                for (let i = 1; i <= e; i++) slots.push({ type: 'e', tag: e > 1 ? `Tự luận – Câu ${i}` : 'Tự luận' });
+            }
+
+            return {
+                total: slots.length,
+                slots,
+                summaryText: summaryParts.join(', ')
+            };
+        }
+
+        function segmentDocumentIntoLessons(docText, allLessons = []) {
+            const rawLines = String(docText || '')
+                .split(/\r?\n/)
+                .map(l => l.trim())
+                .filter(l => l && !/^\[?trang\s*\d+\]?$/i.test(l));
+
+            if (rawLines.length === 0) return [];
+
+            // Pre-normalize known lesson cores from Matrix so untagged headings also create clean boundaries
+            const knownLessonCores = (allLessons || []).map(name => {
+                const n = normalizeViForMatch(name);
+                const core = n.replace(/^(?:bai|tiet|chuyen de|chu de|chuong|phan)\s*[a-z0-9]*\s*[:.\-]?\s*/i, '').trim();
+                return { fullNorm: n, coreNorm: core };
+            }).filter(k => k.coreNorm.length >= 6);
+
+            // Detect and skip Table of Contents lines
+            let inTocBlock = false;
+            const cleanLines = [];
+            for (let i = 0; i < rawLines.length; i++) {
+                const line = rawLines[i];
+                const norm = normalizeViForMatch(line);
+
+                if (/^(?:muc luc|noi dung sach|bang huong dan)/.test(norm) && line.length < 60) {
+                    inTocBlock = true;
+                    continue;
+                }
+                const hasDotLeaderPage = /\.{3,}\s*\d{1,3}$/.test(line);
+                const looksLikeTocEntry = line.length < 130 && /^(?:bai|chu de|chuong|phan)\s*[a-z0-9]+\b/.test(norm) && /\s+\d{1,3}$/.test(line);
+
+                if (hasDotLeaderPage || looksLikeTocEntry) {
+                    inTocBlock = true;
+                    continue;
+                }
+                if (inTocBlock) {
+                    if (!hasDotLeaderPage && !looksLikeTocEntry && !/^(?:muc luc|noi dung sach|bang huong dan)/.test(norm) && !/^\d{1,3}$/.test(line)) {
+                        inTocBlock = false;
+                    } else {
+                        continue;
+                    }
+                }
+                cleanLines.push(line);
+            }
+
+            const segments = [];
+            let currentSeg = null;
+
+            const isCrossReferenceSentence = (norm) => {
+                return /^(?:o bai|trong bai|tu bai|nhu bai|theo bai|xem lai bai|sau bai|tiep theo bai|tai bai|qua bai|nhu da hoc o bai)/.test(norm);
+            };
+
+            const classifyHeading = (line) => {
+                if (!line || line.length > 135) return null;
+                if (/^[•\-–+*▪◦●➢➤]/.test(line)) return null;
+                if (/[?;]$/.test(line)) return null;
+                const norm = normalizeViForMatch(line);
+                if (!norm || norm.length < 4 || isCrossReferenceSentence(norm)) return null;
+
+                // Explicit Lesson heading: "Bài 1.", "Bài 2:", "Tiết 3 - ..."
+                const lessonMatch = norm.match(/^(?:bai|tiet|chuyen de)\s*(\d+)\b(?:\s|$)/);
+                if (lessonMatch) {
+                    // Reject sentence fragments like "Bài 1 chúng ta đã học về..." unless very short
+                    if (!/\b(?:chung ta|cac em|da hoc|se hoc|giup em|da tim hieu|sau day)\b/.test(norm) || line.length <= 75) {
+                        const coreNorm = norm.replace(/^(?:bai|tiet|chuyen de)\s*\d+\s*[:.\-]?\s*/, '').trim();
+                        return { type: 'lesson', num: lessonMatch[1], heading: line, normHeading: norm, coreNorm };
+                    }
+                }
+
+                // Explicit Topic / Chapter heading: "Chủ đề 1", "Chương 2", "Chủ đề A", "Phần I"
+                // Require accented 'phần' (avoid matching 'phân biệt/phân tích') and numeric/roman/single-letter code
+                const lowerAccented = line.trim().toLowerCase();
+                const isExplicitTopicWord = /^(?:chủ đề|chu de|chương|chuong|phần)\b/.test(lowerAccented);
+                const topicMatch = isExplicitTopicWord ? norm.match(/^(?:chu de|chuong|phan)\s*([0-9]+|[ivxlcdm]+|[a-z])\b(?:\s|$)/) : null;
+                if (topicMatch && (!/\b(?:chung ta|cac em|da hoc|se hoc)\b/.test(norm) || line.length <= 80)) {
+                    const coreNorm = norm.replace(/^(?:chu de|chuong|phan)\s*(?:[0-9]+|[ivxlcdm]+|[a-z])\s*[:.\-]?\s*/, '').trim();
+                    return { type: 'topic', num: topicMatch[1], heading: line, normHeading: norm, coreNorm };
+                }
+
+                // Exact match to a known lesson title heading from Matrix (e.g., heading without "Bài X" prefix)
+                if (line.length <= 105 && !/[.]$/.test(line)) {
+                    const matchedKnown = knownLessonCores.find(k =>
+                        norm === k.fullNorm ||
+                        norm === k.coreNorm ||
+                        (k.coreNorm.length >= 10 && norm.startsWith(k.coreNorm) && norm.length <= k.coreNorm.length + 18)
+                    );
+                    if (matchedKnown) {
+                        return { type: 'lesson', num: extractLessonOrTopicNumber(line), heading: line, normHeading: norm, coreNorm: matchedKnown.coreNorm };
+                    }
+                }
+
+                return null;
+            };
+
+            for (let i = 0; i < cleanLines.length; i++) {
+                const line = cleanLines[i];
+                const headingInfo = classifyHeading(line);
+                if (headingInfo) {
+                    // Handle 2-line PDF headings where "Bài 1" is on one line and the title is on the next line
+                    if (!headingInfo.coreNorm && i + 1 < cleanLines.length) {
+                        const nextLine = cleanLines[i + 1];
+                        const nextNorm = normalizeViForMatch(nextLine);
+                        if (nextLine.length <= 120 && !/[?;.]$/.test(nextLine) && !classifyHeading(nextLine)) {
+                            headingInfo.coreNorm = nextNorm;
+                            headingInfo.normHeading = `${headingInfo.normHeading} ${nextNorm}`.trim();
+                        }
+                    }
+                    if (currentSeg && currentSeg.lines.length > 0) {
+                        segments.push(currentSeg);
+                    }
+                    currentSeg = {
+                        type: headingInfo.type,
+                        num: headingInfo.num,
+                        heading: headingInfo.heading,
+                        normHeading: headingInfo.normHeading,
+                        coreNorm: headingInfo.coreNorm,
+                        lines: [line]
+                    };
+                } else {
+                    if (!currentSeg) {
+                        currentSeg = {
+                            type: 'unstructured',
+                            num: null,
+                            heading: '',
+                            normHeading: '',
+                            coreNorm: '',
+                            lines: []
+                        };
+                    }
+                    currentSeg.lines.push(line);
+                }
+            }
+            if (currentSeg && currentSeg.lines.length > 0) {
+                segments.push(currentSeg);
+            }
+            return segments;
         }
 
         function updateSpecDocumentsBadge() {
@@ -1589,41 +1813,103 @@ function formatAllRequirements() {
             badge.innerHTML = `<i class="bi bi-journal-check text-success me-1"></i><strong>Đang liên kết ${docs.length} tài liệu nguồn:</strong> ${names}${extra}`;
         }
 
-        function extractGroundedSpecFromDocuments(topicName, contentName, materials) {
+        function buildCountAlignedSpecFallback(contentName, matrixValues, options = {}) {
+            const v = matrixValues || {};
+            const bietSlots = buildLevelQuestionSlots(v, '1');
+            const hieuSlots = buildLevelQuestionSlots(v, '2');
+            const vdSlots = buildLevelQuestionSlots(v, '3');
+            const totalQ = bietSlots.total + hieuSlots.total + vdSlots.total;
+
+            if (totalQ === 0) {
+                return `(Ma trận hiện đang để 0 câu hỏi cho bài học "${contentName}". Hãy nhập số lượng câu hỏi ở Ma trận đề hoặc tại bảng này rồi bấm Đồng bộ / Lấy từ Tài liệu để sinh Yêu cầu cần đạt tương ứng từng câu/ý.)`;
+            }
+
+            const sections = [];
+            const notePrefix = options.noDocMatch ? '[Chưa tìm thấy mục bài này trong Tài liệu đã nạp] ' : '';
+
+            if (bietSlots.total > 0) {
+                const bullets = bietSlots.slots.map(sl =>
+                    `  • [${sl.tag}] ${notePrefix}Nêu/nhận biết được khái niệm, nội dung kiến thức cơ bản của ${contentName}.`
+                ).join('\n');
+                sections.push(`- Nhận biết (${bietSlots.summaryText}):\n${bullets}`);
+            }
+            if (hieuSlots.total > 0) {
+                const bullets = hieuSlots.slots.map(sl =>
+                    `  • [${sl.tag}] ${notePrefix}Giải thích, phân biệt hoặc mô tả được đặc điểm, nguyên lí trọng tâm của ${contentName}.`
+                ).join('\n');
+                sections.push(`- Thông hiểu (${hieuSlots.summaryText}):\n${bullets}`);
+            }
+            if (vdSlots.total > 0) {
+                const bullets = vdSlots.slots.map(sl =>
+                    `  • [${sl.tag}] ${notePrefix}Vận dụng được kiến thức, kĩ năng về ${contentName} để giải quyết bài tập hoặc tình huống thực tiễn.`
+                ).join('\n');
+                sections.push(`- Vận dụng (${vdSlots.summaryText}):\n${bullets}`);
+            }
+
+            return formatRequirementText(sections.join('\n\n'));
+        }
+
+        function extractGroundedSpecFromDocuments(topicName, contentName, materials, matrixValues = null, allLessons = null) {
             const docs = (materials || []).filter(f => f && typeof f.extractedText === 'string' && f.extractedText.trim().length > 0);
             if (docs.length === 0) {
                 return { foundInDocs: false, matchedFiles: [], matchedSnippetsCount: 0, text: '' };
             }
 
-            const stopWords = new Set(['bai', 'chu', 'de', 'phan', 'chuong', 'muc', 'noi', 'dung', 'kien', 'thuc', 've', 'cua', 'va', 'cac', 'nhung', 'trong', 'cho', 'voi', 'tai', 'lieu', 'hoc', 'tap', 'sgk', 'sgv']);
+            const stopWords = new Set(['bai', 'chu', 'de', 'phan', 'chuong', 'muc', 'noi', 'dung', 'kien', 'thuc', 've', 'cua', 'va', 'cac', 'nhung', 'trong', 'cho', 'voi', 'tai', 'lieu', 'hoc', 'tap', 'sgk', 'sgv', 'mot', 'so', 'doi', 'voi']);
             const contentNorm = normalizeViForMatch(contentName);
             const topicNorm = normalizeViForMatch(topicName);
-            const contentCoreNorm = contentNorm.replace(/^(?:bai|chu de|chuong|phan)\s*\d+\s*[:.\-]?\s*/i, '').trim();
-            const topicCoreNorm = topicNorm.replace(/^(?:chu de|chuong|phan)\s*\d+\s*[:.\-]?\s*/i, '').trim();
+            const contentIsTopicOnly = /^(?:chu de|chuong|phan)\s*[a-z0-9]+/.test(contentNorm) && !/\bbai\s*\d+/.test(contentNorm);
+            const contentCoreNorm = contentNorm.replace(/^(?:bai|tiet|chuyen de|chu de|chuong|phan)\s*[a-z0-9]*\s*[:.\-]?\s*/i, '').trim();
 
             const contentKeywords = Array.from(new Set(
                 (contentCoreNorm || contentNorm).split(' ').filter(w => w.length >= 2 && !stopWords.has(w))
             ));
-            const topicKeywords = Array.from(new Set(
-                (topicCoreNorm || topicNorm).split(' ').filter(w => w.length >= 2 && !stopWords.has(w))
-            ));
             const targetLessonNum = extractLessonOrTopicNumber(contentName);
+
+            const lessonRoster = Array.isArray(allLessons) && allLessons.length > 0
+                ? allLessons
+                : getAllMatrixAndSpecLessonNames();
+
+            // Other distinct lessons in Matrix so we NEVER let sibling lessons leak into this lesson
+            const otherLessonCores = lessonRoster
+                .map(n => normalizeViForMatch(n).replace(/^(?:bai|tiet|chuyen de|chu de|chuong|phan)\s*[a-z0-9]*\s*[:.\-]?\s*/i, '').trim())
+                .filter(c => c.length >= 6 && c !== contentCoreNorm && !contentCoreNorm.includes(c));
 
             const bietItems = [];
             const hieuItems = [];
             const vandungItems = [];
+            const lessonFallbackPool = [];
             const seenNorm = new Set();
             const matchedFiles = [];
 
+            const sanitizeSentence = (text) => String(text || '')
+                .replace(/\s+/g, ' ')
+                .replace(/^[•\-–+*▪◦●➢➤\d+.)\s]+/, '')
+                .replace(/^(?:Nhận biết|Thông hiểu|Vận dụng cao|Vận dụng)\s*(?:\([^)]*\))?\s*:\s*/i, '')
+                .trim();
+
+            const belongsToOtherLesson = (cleanedText) => {
+                const norm = normalizeViForMatch(cleanedText);
+                if (!norm) return true;
+                // Exclude references explicitly starting with or targeting another Bài Y
+                const otherNumMatch = norm.match(/^(?:o |trong |tai |theo )?(?:bai|tiet)\s*(\d+)\b/);
+                if (otherNumMatch && targetLessonNum && otherNumMatch[1] !== targetLessonNum) {
+                    return true;
+                }
+                // Exclude direct sibling lesson titles when they aren't part of target title
+                if (otherLessonCores.some(oc => norm.startsWith(oc) || (oc.length >= 14 && norm.includes(oc) && !contentCoreNorm.includes(oc)))) {
+                    return true;
+                }
+                return false;
+            };
+
             const addUnique = (bucket, text) => {
-                const cleaned = String(text || '')
-                    .replace(/\s+/g, ' ')
-                    .replace(/^[•\-–+*▪◦●➢➤\d+.)\s]+/, '')
-                    .replace(/^(?:Nhận biết|Thông hiểu|Vận dụng cao|Vận dụng)\s*:\s*/i, '')
-                    .trim();
+                const cleaned = sanitizeSentence(text);
                 if (cleaned.length < 18 || cleaned.length > 320) return false;
                 if (/^\[?trang\s*\d+\]?$/i.test(cleaned)) return false;
-                if (/\.{4,}\s*\d*$/.test(cleaned)) return false; // skip Table of Contents lines
+                if (/\.{3,}\s*\d*$/.test(cleaned)) return false;
+                if (belongsToOtherLesson(cleaned)) return false;
+
                 const key = normalizeViForMatch(cleaned);
                 if (!key || key.length < 14 || seenNorm.has(key)) return false;
                 seenNorm.add(key);
@@ -1637,7 +1923,6 @@ function formatAllRequirements() {
                 if (forcedLevel === 'vandung') return addUnique(vandungItems, lineText);
 
                 const norm = normalizeViForMatch(lineText);
-                // Priority 1: Leading pedagogical action verb (Bloom taxonomy)
                 if (/^(?:nhan biet|neu duoc|neu |ke ten|trinh bay duoc|trinh bay|liet ke|xac dinh duoc|xac dinh|chi ra|nhan dien|phat bieu|doc ten|nhac lai)/.test(norm)) {
                     return addUnique(bietItems, lineText);
                 }
@@ -1647,7 +1932,6 @@ function formatAllRequirements() {
                 if (/^(?:van dung cao|van dung|ap dung|thuc hanh|giai quyet|thiet ke|tinh toan|viet duoc|lap duoc|tao duoc|phan tich|danh gia|de xuat|su dung|thao tac|xay dung|thuc hien duoc)/.test(norm)) {
                     return addUnique(vandungItems, lineText);
                 }
-                // Priority 2: Content-level cues anywhere in the sentence
                 if (/\b(van dung cao|van dung|ap dung|thuc hanh|giai quyet|thiet ke|tinh toan|viet duoc|lap duoc|tao duoc|phan tich|danh gia|de xuat|tinh huong|thuc tien|thuc te|su dung|thao tac|chinh sua|lien he thuc te)\b/.test(norm)) {
                     return addUnique(vandungItems, lineText);
                 }
@@ -1661,195 +1945,332 @@ function formatAllRequirements() {
             };
 
             docs.forEach(doc => {
-                const lines = doc.extractedText
-                    .split(/\r?\n/)
-                    .map(l => l.trim())
-                    .filter(l => l && !/^\[trang\s*\d+\]$/i.test(l));
-                if (lines.length === 0) return;
+                const segments = segmentDocumentIntoLessons(doc.extractedText, lessonRoster);
+                if (segments.length === 0) return;
 
-                // Score each line for heading / lesson relevance
-                let bestStartIdx = -1;
-                let bestHeadingScore = 0;
+                const structuredSegments = segments.filter(s => s.type !== 'unstructured');
+                let selectedSegments = [];
 
-                for (let i = 0; i < lines.length; i++) {
-                    const line = lines[i];
-                    if (line.length > 180) continue;
-                    const normLine = normalizeViForMatch(line);
-                    if (!normLine || /\.{4,}\s*\d+$/.test(line)) continue; // skip TOC entry
+                if (structuredSegments.length > 0) {
+                    const scored = structuredSegments.map(seg => {
+                        // Strict isolation: never confuse a Topic overview with a Lesson, and never match Bài Y != Bài X
+                        if (!contentIsTopicOnly && seg.type === 'topic') {
+                            return { seg, score: -100 };
+                        }
+                        if (targetLessonNum && seg.num && seg.type === 'lesson' && seg.num !== targetLessonNum) {
+                            return { seg, score: -100 };
+                        }
 
-                    let score = 0;
-                    if (contentCoreNorm && contentCoreNorm.length >= 4 && normLine.includes(contentCoreNorm)) {
-                        score += 20;
+                        let score = 0;
+                        const segHeadingNorm = seg.normHeading || '';
+                        const segCore = seg.coreNorm || segHeadingNorm;
+
+                        if (contentCoreNorm && contentCoreNorm.length >= 5) {
+                            if (segCore === contentCoreNorm) score += 50;
+                            else if (segHeadingNorm.includes(contentCoreNorm) || (segCore.length >= 6 && contentCoreNorm.includes(segCore))) score += 38;
+                        }
+
+                        if (targetLessonNum && seg.num && seg.num === targetLessonNum && (seg.type === 'lesson' || contentIsTopicOnly)) {
+                            score += 24;
+                        }
+
+                        let kwHeadHits = 0;
+                        contentKeywords.forEach(kw => {
+                            if (segHeadingNorm.includes(kw)) kwHeadHits++;
+                        });
+                        if (contentKeywords.length > 0 && kwHeadHits > 0) {
+                            score += (kwHeadHits / contentKeywords.length) * 24;
+                        }
+
+                        // Body keyword verification (first 20 lines of that segment only)
+                        const segPreviewNorm = normalizeViForMatch(seg.lines.slice(0, 20).join(' '));
+                        let kwBodyHits = 0;
+                        contentKeywords.forEach(kw => {
+                            if (segPreviewNorm.includes(kw)) kwBodyHits++;
+                        });
+                        if (contentKeywords.length > 0 && kwBodyHits > 0) {
+                            score += (kwBodyHits / contentKeywords.length) * 10;
+                        }
+
+                        // If number matches but zero title keywords match at all, avoid blind mismatch when document is another subject/grade
+                        if (contentKeywords.length >= 2 && kwHeadHits === 0 && kwBodyHits === 0 && !segHeadingNorm.includes(contentCoreNorm)) {
+                            score -= 20;
+                        }
+
+                        return { seg, score };
+                    }).filter(item => item.score >= 22).sort((a, b) => b.score - a.score);
+
+                    if (scored.length > 0) {
+                        const topScore = scored[0].score;
+                        // Pick top matching segment (plus any secondary part of the exact same lesson if split across sections with >= topScore - 4)
+                        selectedSegments = scored
+                            .filter(item => item.score >= Math.max(24, topScore - 4))
+                            .slice(0, 2)
+                            .map(item => item.seg);
                     }
-                    if (targetLessonNum) {
-                        const lineLessonMatch = normLine.match(/^(?:bai|chu de)\s*(\d+)\b/);
-                        if (lineLessonMatch && lineLessonMatch[1] === targetLessonNum) {
-                            score += 14;
+                } else {
+                    // Unstructured single document fallback: locate the tight local window for THIS exact lesson only
+                    const uLines = segments[0].lines;
+                    let bestIdx = -1;
+                    let bestScore = 0;
+                    for (let i = 0; i < uLines.length; i++) {
+                        const nl = normalizeViForMatch(uLines[i]);
+                        if (!nl) continue;
+                        let sc = 0;
+                        if (contentCoreNorm && contentCoreNorm.length >= 5 && nl.includes(contentCoreNorm)) sc += 30;
+                        let hits = 0;
+                        contentKeywords.forEach(kw => { if (nl.includes(kw)) hits++; });
+                        if (contentKeywords.length > 0 && hits >= Math.ceil(contentKeywords.length * 0.6)) {
+                            sc += (hits / contentKeywords.length) * 20;
+                        }
+                        if (sc > bestScore) {
+                            bestScore = sc;
+                            bestIdx = i;
                         }
                     }
-                    let kwHits = 0;
-                    contentKeywords.forEach(kw => {
-                        if (normLine.includes(kw)) kwHits++;
-                    });
-                    if (contentKeywords.length > 0 && kwHits > 0) {
-                        score += (kwHits / contentKeywords.length) * 12;
-                    }
-
-                    if (score > bestHeadingScore) {
-                        bestHeadingScore = score;
-                        bestStartIdx = i;
-                    }
-                }
-
-                // Fallback: sliding window across document
-                if (bestHeadingScore < 8) {
-                    const winSize = 35;
-                    let bestWinScore = 0;
-                    let bestWinIdx = -1;
-                    for (let start = 0; start < lines.length; start += 10) {
-                        const chunkNorm = normalizeViForMatch(lines.slice(start, start + winSize).join(' '));
-                        let wScore = 0;
-                        if (contentCoreNorm && contentCoreNorm.length >= 4 && chunkNorm.includes(contentCoreNorm)) wScore += 16;
-                        contentKeywords.forEach(kw => { if (chunkNorm.includes(kw)) wScore += 3; });
-                        topicKeywords.forEach(kw => { if (chunkNorm.includes(kw)) wScore += 1; });
-                        if (/(yeu cau can dat|muc tieu|sau bai hoc|kien thuc can dat)/.test(chunkNorm)) wScore += 3;
-                        if (wScore > bestWinScore) {
-                            bestWinScore = wScore;
-                            bestWinIdx = start;
+                    if (bestIdx >= 0 && bestScore >= 16) {
+                        const start = Math.max(0, bestIdx);
+                        let end = Math.min(uLines.length, start + 22);
+                        for (let j = start + 1; j < end; j++) {
+                            const jn = normalizeViForMatch(uLines[j]);
+                            const nextLessonM = jn.match(/^(?:bai|tiet|chuyen de)\s*(\d+)\b/);
+                            if (nextLessonM && (!targetLessonNum || nextLessonM[1] !== targetLessonNum)) {
+                                end = j;
+                                break;
+                            }
+                            if (otherLessonCores.some(oc => oc.length >= 10 && jn.startsWith(oc))) {
+                                end = j;
+                                break;
+                            }
                         }
-                    }
-                    if (bestWinScore >= 6) {
-                        bestStartIdx = bestWinIdx;
-                        bestHeadingScore = bestWinScore;
+                        selectedSegments = [{ lines: uLines.slice(start, end) }];
                     }
                 }
 
-                if (bestStartIdx < 0) return;
-
-                // Slice from bestStartIdx until next distinct lesson heading (or max 85 lines)
-                let endIdx = Math.min(lines.length, bestStartIdx + 85);
-                for (let j = bestStartIdx + 2; j < endIdx; j++) {
-                    const lnNorm = normalizeViForMatch(lines[j]);
-                    const nextLesson = lnNorm.match(/^(?:bai|chu de|chuong)\s*(\d+)\b/);
-                    if (nextLesson && (!targetLessonNum || nextLesson[1] !== targetLessonNum) && lines[j].length < 120) {
-                        endIdx = j;
-                        break;
-                    }
-                }
-                const sectionLines = lines.slice(bestStartIdx, endIdx);
+                if (selectedSegments.length === 0) return;
 
                 let docContributed = false;
 
-                // Phase A: Explicit learning objective sections (Yêu cầu cần đạt / Mục tiêu / Sau bài học)
-                let inObjectiveBlock = false;
-                let forcedLevel = null;
-                let linesAfterObjectiveHeader = 0;
+                selectedSegments.forEach(seg => {
+                    const sectionLines = seg.lines || [];
 
-                for (let i = 0; i < sectionLines.length; i++) {
-                    const rawLine = sectionLines[i];
-                    const normLine = normalizeViForMatch(rawLine);
+                    // Phase A: Explicit learning objective sections within this isolated lesson segment
+                    let inObjectiveBlock = false;
+                    let forcedLevel = null;
+                    let linesAfterObjectiveHeader = 0;
 
-                    if (/^(?:-\s*)?(?:nhan biet|biet)\s*[:\-]?$/.test(normLine)) { forcedLevel = 'biet'; inObjectiveBlock = true; linesAfterObjectiveHeader = 0; continue; }
-                    if (/^(?:-\s*)?(?:thong hieu|hieu)\s*[:\-]?$/.test(normLine)) { forcedLevel = 'hieu'; inObjectiveBlock = true; linesAfterObjectiveHeader = 0; continue; }
-                    if (/^(?:-\s*)?(?:van dung(?: cao)?)\s*[:\-]?$/.test(normLine)) { forcedLevel = 'vandung'; inObjectiveBlock = true; linesAfterObjectiveHeader = 0; continue; }
+                    for (let i = 0; i < sectionLines.length; i++) {
+                        const rawLine = sectionLines[i];
+                        const normLine = normalizeViForMatch(rawLine);
 
-                    if (/\b(yeu cau can dat|muc tieu|sau bai hoc|hoc xong bai nay|kien thuc can dat|em se|nang luc can dat)\b/.test(normLine)) {
-                        inObjectiveBlock = true;
-                        forcedLevel = null;
-                        linesAfterObjectiveHeader = 0;
-                        const colonIdx = rawLine.indexOf(':');
-                        if (colonIdx > 0 && colonIdx < rawLine.length - 20) {
-                            const tail = rawLine.slice(colonIdx + 1).trim();
-                            if (classifySentence(tail, forcedLevel)) docContributed = true;
-                        }
-                        continue;
-                    }
+                        if (/^(?:-\s*)?(?:nhan biet|biet)\s*[:\-]?$/.test(normLine)) { forcedLevel = 'biet'; inObjectiveBlock = true; linesAfterObjectiveHeader = 0; continue; }
+                        if (/^(?:-\s*)?(?:thong hieu|hieu)\s*[:\-]?$/.test(normLine)) { forcedLevel = 'hieu'; inObjectiveBlock = true; linesAfterObjectiveHeader = 0; continue; }
+                        if (/^(?:-\s*)?(?:van dung(?: cao)?)\s*[:\-]?$/.test(normLine)) { forcedLevel = 'vandung'; inObjectiveBlock = true; linesAfterObjectiveHeader = 0; continue; }
 
-                    if (inObjectiveBlock) {
-                        linesAfterObjectiveHeader++;
-                        const isBullet = /^[•\-–+*▪◦●➢➤]/.test(rawLine) || /^\d+[.)]\s+/.test(rawLine);
-                        if (isBullet || (rawLine.length >= 22 && rawLine.length <= 240 && !rawLine.endsWith('?'))) {
-                            const tagMatch = rawLine.match(/^(?:[•\-–+*▪◦●]\s*)?(Nhận biết|Thông hiểu|Vận dụng cao|Vận dụng)\s*:\s*(.*)$/i);
-                            let inlineLvl = forcedLevel;
-                            let cleanBody = rawLine;
-                            if (tagMatch) {
-                                const tagNorm = normalizeViForMatch(tagMatch[1]);
-                                if (tagNorm.includes('nhan biet')) inlineLvl = 'biet';
-                                else if (tagNorm.includes('thong hieu')) inlineLvl = 'hieu';
-                                else if (tagNorm.includes('van dung')) inlineLvl = 'vandung';
-                                cleanBody = tagMatch[2].trim();
+                        if (/\b(yeu cau can dat|muc tieu|sau bai hoc|hoc xong bai nay|kien thuc can dat|em se|nang luc can dat)\b/.test(normLine)) {
+                            inObjectiveBlock = true;
+                            forcedLevel = null;
+                            linesAfterObjectiveHeader = 0;
+                            const colonIdx = rawLine.indexOf(':');
+                            if (colonIdx > 0 && colonIdx < rawLine.length - 20) {
+                                const tail = rawLine.slice(colonIdx + 1).trim();
+                                if (classifySentence(tail, forcedLevel)) docContributed = true;
                             }
-                            if (cleanBody && classifySentence(cleanBody, inlineLvl)) {
-                                docContributed = true;
-                            } else if (cleanBody && isBullet) {
-                                if (addUnique(bietItems.length <= hieuItems.length ? bietItems : hieuItems, cleanBody)) {
+                            continue;
+                        }
+
+                        if (inObjectiveBlock) {
+                            linesAfterObjectiveHeader++;
+                            const isBullet = /^[•\-–+*▪◦●➢➤]/.test(rawLine) || /^\d+[.)]\s+/.test(rawLine);
+                            if (isBullet || (rawLine.length >= 20 && rawLine.length <= 260 && !rawLine.endsWith('?'))) {
+                                const tagMatch = rawLine.match(/^(?:[•\-–+*▪◦●]\s*)?(Nhận biết|Thông hiểu|Vận dụng cao|Vận dụng)\s*:\s*(.*)$/i);
+                                let inlineLvl = forcedLevel;
+                                let cleanBody = rawLine;
+                                if (tagMatch) {
+                                    const tagNorm = normalizeViForMatch(tagMatch[1]);
+                                    if (tagNorm.includes('nhan biet')) inlineLvl = 'biet';
+                                    else if (tagNorm.includes('thong hieu')) inlineLvl = 'hieu';
+                                    else if (tagNorm.includes('van dung')) inlineLvl = 'vandung';
+                                    cleanBody = tagMatch[2].trim();
+                                }
+                                if (cleanBody && classifySentence(cleanBody, inlineLvl)) {
                                     docContributed = true;
+                                } else if (cleanBody && isBullet) {
+                                    if (addUnique(bietItems.length <= hieuItems.length ? bietItems : hieuItems, cleanBody)) {
+                                        docContributed = true;
+                                    }
                                 }
                             }
-                        }
-                        if (linesAfterObjectiveHeader > 16 || /^(?:I|II|III|IV|1|2|3)\.\s+[A-ZÀ-Ỹ]/.test(rawLine)) {
-                            inObjectiveBlock = false;
-                            forcedLevel = null;
+                            if (linesAfterObjectiveHeader > 20 || /^(?:I|II|III|IV|1|2|3)\.\s+[A-ZÀ-Ỹ]/.test(rawLine)) {
+                                inObjectiveBlock = false;
+                                forcedLevel = null;
+                            }
                         }
                     }
-                }
 
-                // Phase B: Extract top verbatim core sentences from remaining body text (excluding lesson titles/objective headers)
-                const bodyLines = sectionLines.filter(l => {
-                    const nl = normalizeViForMatch(l);
-                    if (/^(?:bai|chu de|chuong)\s*\d+\b/.test(nl) && l.length < 120) return false;
-                    if (/\b(yeu cau can dat|muc tieu sau bai hoc|muc tieu|sau bai hoc|hoc xong bai nay)\b/.test(nl) && l.length < 60) return false;
-                    return true;
+                    // Phase B: Extract core sentences strictly from this isolated lesson segment
+                    const bodyLines = sectionLines.filter(l => {
+                        const nl = normalizeViForMatch(l);
+                        if (/^(?:bai|tiet|chuyen de|chu de|chuong)\s*[a-z0-9]+\b/.test(nl) && l.length < 130) return false;
+                        if (/\b(yeu cau can dat|muc tieu sau bai hoc|muc tieu|sau bai hoc|hoc xong bai nay)\b/.test(nl) && l.length < 65) return false;
+                        return true;
+                    });
+                    const joinedSection = bodyLines.join(' ').replace(/\s+/g, ' ');
+                    const sentences = joinedSection
+                        .split(/(?<=[.!?;])\s+/)
+                        .map(s => s.trim())
+                        .filter(s => s.length >= 22 && s.length <= 300 && !s.endsWith('?'));
+
+                    const scoredSentences = sentences.map(s => {
+                        const ns = normalizeViForMatch(s);
+                        let sc = 0;
+                        contentKeywords.forEach(kw => { if (ns.includes(kw)) sc += 3; });
+                        if (/\b(la|duoc dinh nghia|gom|bao gom|nguyen li|quy trinh|giai thich|phan biet|ap dung|su dung|thuc hien|tinh|tao|xac dinh|neu|mo ta|nhan biet)\b/.test(ns)) sc += 2;
+                        return { s, sc };
+                    }).sort((a, b) => b.sc - a.sc);
+
+                    for (const item of scoredSentences) {
+                        const added = classifySentence(item.s, null);
+                        if (added) {
+                            docContributed = true;
+                        } else {
+                            if (addUnique(lessonFallbackPool, item.s)) docContributed = true;
+                        }
+                    }
                 });
-                const joinedSection = bodyLines.join(' ').replace(/\s+/g, ' ');
-                const sentences = joinedSection
-                    .split(/(?<=[.!?;])\s+/)
-                    .map(s => s.trim())
-                    .filter(s => s.length >= 24 && s.length <= 280 && !s.endsWith('?'));
-
-                const scoredSentences = sentences.map(s => {
-                    const ns = normalizeViForMatch(s);
-                    let sc = 0;
-                    contentKeywords.forEach(kw => { if (ns.includes(kw)) sc += 3; });
-                    if (/\b(la|duoc dinh nghia|gom|bao gom|nguyen li|quy trinh|giai thich|phan biet|ap dung|su dung|thuc hien|tinh|tao|xac dinh|neu|mo ta)\b/.test(ns)) sc += 2;
-                    return { s, sc };
-                }).sort((a, b) => b.sc - a.sc);
-
-                for (const item of scoredSentences) {
-                    if (bietItems.length >= 3 && hieuItems.length >= 3 && vandungItems.length >= 3) break;
-                    if (item.sc <= 0 && (bietItems.length + hieuItems.length + vandungItems.length) >= 3) continue;
-                    const added = classifySentence(item.s, null);
-                    if (added) {
-                        docContributed = true;
-                    } else if (item.sc >= 3 && bietItems.length < 2) {
-                        if (addUnique(bietItems, item.s)) docContributed = true;
-                    }
-                }
 
                 if (docContributed) {
                     matchedFiles.push(doc.name);
                 }
             });
 
-            const totalSnippets = bietItems.length + hieuItems.length + vandungItems.length;
+            const totalSnippets = bietItems.length + hieuItems.length + vandungItems.length + lessonFallbackPool.length;
             if (totalSnippets === 0) {
                 return { foundInDocs: false, matchedFiles: [], matchedSnippetsCount: 0, text: '' };
             }
 
-            const bietLines = (bietItems.slice(0, 3).length ? bietItems.slice(0, 3) : [`Nhận biết được các kiến thức trọng tâm về ${contentName} theo nội dung tài liệu.`])
-                .map(s => `  • ${s}`).join('\n');
-            const hieuLines = (hieuItems.slice(0, 3).length ? hieuItems.slice(0, 3) : [`Hiểu và giải thích được nội dung cốt lõi của ${contentName} theo tài liệu hướng dẫn.`])
-                .map(s => `  • ${s}`).join('\n');
-            const vandungLines = (vandungItems.slice(0, 3).length ? vandungItems.slice(0, 3) : [`Vận dụng được kiến thức về ${contentName} vào giải quyết bài tập và tình huống thực tiễn theo tài liệu.`])
-                .map(s => `  • ${s}`).join('\n');
+            // Build YCCĐ strictly matching Matrix question counts & cognitive levels when matrixValues is supplied
+            const hasMatrixSpec = matrixValues && typeof matrixValues === 'object';
+            const bietSlots = hasMatrixSpec ? buildLevelQuestionSlots(matrixValues, '1') : null;
+            const hieuSlots = hasMatrixSpec ? buildLevelQuestionSlots(matrixValues, '2') : null;
+            const vdSlots = hasMatrixSpec ? buildLevelQuestionSlots(matrixValues, '3') : null;
+            const totalMatrixQ = hasMatrixSpec ? (bietSlots.total + hieuSlots.total + vdSlots.total) : -1;
+
+            const usedAcrossLesson = new Set();
+            const pickSentencesForSlots = (primaryBucket, secondaryBucket, neededCount, levelName) => {
+                const chosen = [];
+                const usedInLevel = new Set();
+
+                const pushCandidate = (txt, allowReuseAcrossLevels = false) => {
+                    if (!txt) return false;
+                    const key = normalizeViForMatch(txt);
+                    if (usedInLevel.has(key)) return false;
+                    if (!allowReuseAcrossLevels && usedAcrossLesson.has(key)) return false;
+                    usedInLevel.add(key);
+                    usedAcrossLesson.add(key);
+                    chosen.push(txt);
+                    return true;
+                };
+
+                // Pass 1: prefer fresh sentences from primary bucket, fallback pool, then secondary bucket
+                for (const item of primaryBucket) {
+                    if (chosen.length >= neededCount) break;
+                    pushCandidate(item, false);
+                }
+                for (const item of lessonFallbackPool) {
+                    if (chosen.length >= neededCount) break;
+                    pushCandidate(item, false);
+                }
+                for (const item of secondaryBucket) {
+                    if (chosen.length >= neededCount) break;
+                    pushCandidate(item, false);
+                }
+                // Pass 2: if still short on a very small handout, allow unused within this level
+                if (chosen.length < neededCount) {
+                    for (const item of [...primaryBucket, ...lessonFallbackPool, ...secondaryBucket]) {
+                        if (chosen.length >= neededCount) break;
+                        pushCandidate(item, true);
+                    }
+                }
+
+                // If Matrix asks for more slots than distinct sentences found in this single lesson's file,
+                // anchor remaining slots directly to existing facts from THIS SAME lesson (never from another lesson!)
+                const baseSeeds = chosen.length > 0
+                    ? [...chosen]
+                    : [...bietItems, ...hieuItems, ...vandungItems, ...lessonFallbackPool].slice(0, 3);
+
+                let idx = 0;
+                while (chosen.length < neededCount) {
+                    const anchor = baseSeeds.length > 0 ? baseSeeds[idx % baseSeeds.length] : `Kiến thức trọng tâm của ${contentName}`;
+                    if (levelName === 'biet') {
+                        chosen.push(`Nhận biết chính xác nội dung kiến thức trong bài học: ${anchor}`);
+                    } else if (levelName === 'hieu') {
+                        chosen.push(`Hiểu và giải thích đúng ý nghĩa / cơ chế dựa trên nội dung bài học: ${anchor}`);
+                    } else {
+                        chosen.push(`Vận dụng giải quyết tình huống thực tiễn từ kiến thức bài học: ${anchor}`);
+                    }
+                    idx++;
+                }
+                return chosen.slice(0, neededCount);
+            };
 
             const sourceLine = matchedFiles.length > 0 ? `\n\n(Căn cứ tài liệu: ${matchedFiles.join('; ')})` : '';
-            const formatted = formatRequirementText(
-                `- Nhận biết:\n${bietLines}\n\n` +
-                `- Thông hiểu:\n${hieuLines}\n\n` +
-                `- Vận dụng:\n${vandungLines}`
-            ) + sourceLine;
 
+            // Case 1: Matrix values exist and total questions > 0 -> Exact 1-to-1 per-question & per-level YCCĐ
+            if (hasMatrixSpec && totalMatrixQ > 0) {
+                const sections = [];
+
+                if (bietSlots.total > 0) {
+                    const picked = pickSentencesForSlots(bietItems, hieuItems, bietSlots.total, 'biet');
+                    const lines = bietSlots.slots.map((sl, i) => `  • [${sl.tag}] ${picked[i]}`).join('\n');
+                    sections.push(`- Nhận biết (${bietSlots.summaryText}):\n${lines}`);
+                }
+
+                if (hieuSlots.total > 0) {
+                    const picked = pickSentencesForSlots(hieuItems, [...bietItems, ...vandungItems], hieuSlots.total, 'hieu');
+                    const lines = hieuSlots.slots.map((sl, i) => `  • [${sl.tag}] ${picked[i]}`).join('\n');
+                    sections.push(`- Thông hiểu (${hieuSlots.summaryText}):\n${lines}`);
+                }
+
+                if (vdSlots.total > 0) {
+                    const picked = pickSentencesForSlots(vandungItems, hieuItems, vdSlots.total, 'vandung');
+                    const lines = vdSlots.slots.map((sl, i) => `  • [${sl.tag}] ${picked[i]}`).join('\n');
+                    sections.push(`- Vận dụng (${vdSlots.summaryText}):\n${lines}`);
+                }
+
+                const formatted = formatRequirementText(sections.join('\n\n')) + sourceLine;
+                return {
+                    foundInDocs: true,
+                    matchedFiles,
+                    matchedSnippetsCount: totalSnippets,
+                    text: formatted
+                };
+            }
+
+            // Case 2: Matrix has 0 questions for this lesson (or called without Matrix counts) -> Isolated single-lesson preview only
+            const bietPreview = bietItems.slice(0, 2);
+            const hieuPreview = hieuItems.slice(0, 2);
+            const vdPreview = vandungItems.slice(0, 2);
+            if (bietPreview.length === 0 && hieuPreview.length === 0 && vdPreview.length === 0 && lessonFallbackPool.length > 0) {
+                bietPreview.push(lessonFallbackPool[0]);
+            }
+
+            const previewSections = [];
+            if (bietPreview.length > 0) {
+                previewSections.push(`- Nhận biết:\n${bietPreview.map(s => `  • ${s}`).join('\n')}`);
+            }
+            if (hieuPreview.length > 0) {
+                previewSections.push(`- Thông hiểu:\n${hieuPreview.map(s => `  • ${s}`).join('\n')}`);
+            }
+            if (vdPreview.length > 0) {
+                previewSections.push(`- Vận dụng:\n${vdPreview.map(s => `  • ${s}`).join('\n')}`);
+            }
+
+            const zeroNote = (hasMatrixSpec && totalMatrixQ === 0)
+                ? `\n\n(Ma trận đề hiện đang phân bổ 0 câu cho bài này — đã trích riêng YCCĐ của "${contentName}" từ tài liệu; nhập số câu rồi bấm Đồng bộ từ ma trận để tách đúng từng câu/ý.)`
+                : '';
+
+            const formatted = formatRequirementText(previewSections.join('\n\n')) + zeroNote + sourceLine;
             return {
                 foundInDocs: true,
                 matchedFiles,
@@ -1864,7 +2285,7 @@ function formatAllRequirements() {
         return;
     }
     
-    // Map existing requirements by topic and content so teacher manual edits are preserved!
+    // Map existing requirements by topic and content
     const oldRows = appState.specificationData.rows || [];
     const existingRowMap = new Map();
     oldRows.forEach(r => {
@@ -1875,7 +2296,9 @@ function formatAllRequirements() {
     });
 
     const uploadedDocs = (appState.generalMaterials || []).filter(f => f && (f.extractedText || '').trim().length > 0);
+    const allLessons = getAllMatrixAndSpecLessonNames();
     let groundedCount = 0;
+    let matrixAlignedCount = 0;
 
     appState.specificationData.rows = [];
     
@@ -1883,12 +2306,16 @@ function formatAllRequirements() {
         topic.contents.forEach((content, contentIndex) => {
             const key = topic.name + ':::' + content.name;
             const prevRow = existingRowMap.get(key);
-            const hasManualEdit = Boolean(
+            const sameMatrixCounts = prevRow ? areSpecValuesEqual(prevRow.values, content.values) : false;
+
+            // Only preserve manual teacher edits if the Matrix question counts for this lesson did NOT change
+            const preserveManualEdit = Boolean(
                 prevRow &&
+                prevRow.manualEdited === true &&
+                sameMatrixCounts &&
                 prevRow.requirements &&
                 prevRow.requirements.biet &&
-                !isGenericBoilerplateSpec(prevRow.requirements.biet, content.name) &&
-                (prevRow.manualEdited === true || !prevRow.generatedFromMaterials)
+                !isGenericBoilerplateSpec(prevRow.requirements.biet, content.name)
             );
             
             let reqText = '';
@@ -1896,13 +2323,13 @@ function formatAllRequirements() {
             let sourceDocs = [];
             let manualEdited = false;
 
-            if (hasManualEdit) {
+            if (preserveManualEdit) {
                 reqText = formatRequirementText(prevRow.requirements.biet);
                 generatedFromMaterials = Boolean(prevRow.generatedFromMaterials);
                 sourceDocs = Array.isArray(prevRow.sourceDocs) ? prevRow.sourceDocs : [];
-                manualEdited = Boolean(prevRow.manualEdited);
+                manualEdited = true;
             } else if (uploadedDocs.length > 0) {
-                const grounded = extractGroundedSpecFromDocuments(topic.name, content.name, uploadedDocs);
+                const grounded = extractGroundedSpecFromDocuments(topic.name, content.name, uploadedDocs, content.values, allLessons);
                 if (grounded.foundInDocs) {
                     reqText = grounded.text;
                     generatedFromMaterials = true;
@@ -1912,18 +2339,13 @@ function formatAllRequirements() {
             }
 
             if (!reqText) {
-                if (prevRow && prevRow.requirements && prevRow.requirements.biet) {
-                    reqText = formatRequirementText(prevRow.requirements.biet);
-                    generatedFromMaterials = Boolean(prevRow.generatedFromMaterials);
-                    sourceDocs = Array.isArray(prevRow.sourceDocs) ? prevRow.sourceDocs : [];
-                } else {
-                    reqText = formatRequirementText(
-                        '- Nhận biết:\n  • Nêu được các khái niệm, định nghĩa cơ bản về ' + content.name + '.\n\n' +
-                        '- Thông hiểu:\n  • Giải thích và phân biệt được các đặc điểm, nguyên lý hoạt động của ' + content.name + '.\n\n' +
-                        '- Vận dụng:\n  • Vận dụng kiến thức, kỹ năng về ' + content.name + ' để giải quyết bài tập và tình huống thực tiễn.'
-                    );
-                }
+                reqText = buildCountAlignedSpecFallback(content.name, content.values, {
+                    noDocMatch: uploadedDocs.length > 0
+                });
+                generatedFromMaterials = false;
+                sourceDocs = [];
             }
+            matrixAlignedCount++;
 
             appState.specificationData.rows.push({
                 id: 'spec_' + Date.now() + '_' + topicIndex + '_' + contentIndex,
@@ -1945,9 +2367,11 @@ function formatAllRequirements() {
     renderSpecification();
     saveState();
     if (groundedCount > 0) {
-        showToast(`Đã đồng bộ ${appState.specificationData.rows.length} nội dung từ ma trận và đối chiếu trích xuất YCCĐ từ Tài liệu cho ${groundedCount} bài học!`, 'success');
+        showToast(`✅ Đã đồng bộ ${matrixAlignedCount} bài học khớp từng câu/mức độ từ Ma trận và trích xuất YCCĐ riêng từng bài từ Tài liệu cho ${groundedCount} bài!`, 'success');
+    } else if (uploadedDocs.length > 0) {
+        showToast(`Đã đồng bộ ${matrixAlignedCount} bài học khớp số câu/mức độ từ Ma trận (chưa thấy tên bài trùng khớp trong Tài liệu đã nạp).`, 'info');
     } else {
-        showToast('Đã đồng bộ ' + appState.specificationData.rows.length + ' nội dung từ ma trận đề chính xác 100%', 'success');
+        showToast(`Đã đồng bộ ${matrixAlignedCount} nội dung khớp số lượng câu & mức độ từ Ma trận đề! Hãy nạp SGK/SGV ở mục Tài liệu để trích YCCĐ chuẩn.`, 'success');
     }
 }
         
@@ -1986,6 +2410,8 @@ function formatAllRequirements() {
                 const tr = document.createElement('tr');
                 
                 let requirementsDisplay = row.requirements.biet || '';
+                const matrixSummaryLabel = formatMatrixBreakdownBadgeText(row.values);
+                const matrixBadge = `<span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-1 me-1 d-inline-block text-wrap text-start" style="font-size: 0.72rem;"><i class="bi bi-grid-3x3-gap me-1"></i>${escapeHtml(matrixSummaryLabel)}</span>`;
                 let aiLabel = '';
                 if (row.generatedFromMaterials) {
                     const srcSuffix = Array.isArray(row.sourceDocs) && row.sourceDocs.length > 0
@@ -2004,15 +2430,15 @@ function formatAllRequirements() {
                         <input type="text" class="form-control form-control-sm" value="${escapeHtml(row.contentName)}" 
                                onchange="updateSpecField('${row.id}', 'contentName', this.value)">
                     </td>
-                    <td class="requirement-cell" style="min-width: 340px; text-align: justify; text-justify: inter-word;">
+                    <td class="requirement-cell" style="min-width: 360px; text-align: justify; text-justify: inter-word;">
                         <div style="position: relative;">
-                            ${aiLabel}
+                            <div class="d-flex flex-wrap align-items-center mb-1">${matrixBadge}${aiLabel}</div>
                             <textarea class="spec-requirement-textarea" 
                                       placeholder="- Nhận biết:&#10;  • ...&#10;&#10;- Thông hiểu:&#10;  • ...&#10;&#10;- Vận dụng:&#10;  • ..." 
                                       style="text-align: justify; text-justify: inter-word; line-height: 1.5; white-space: pre-wrap;"
                                       onchange="updateSpecRequirement('${row.id}', this.value)">${escapeHtml(requirementsDisplay)}</textarea>
                             <div class="d-flex justify-content-between align-items-center mt-1">
-                                <button type="button" class="btn btn-sm btn-outline-success" onclick="generateRequirementsFromMaterials('${row.id}')" title="Trích xuất Yêu cầu cần đạt bám sát nội dung Tài liệu đã tải lên">
+                                <button type="button" class="btn btn-sm btn-outline-success" onclick="generateRequirementsFromMaterials('${row.id}')" title="Trích xuất Yêu cầu cần đạt đúng riêng bài này từ Tài liệu & khớp số câu Ma trận">
                                     <i class="bi bi-journal-check me-1"></i>Lấy từ Tài liệu
                                 </button>
                                 <button type="button" class="btn btn-sm btn-outline-secondary" onclick="formatRowRequirement('${row.id}')" title="Chuẩn hóa xuống dòng và căn chỉnh đều hai lề">
@@ -2066,10 +2492,11 @@ function formatAllRequirements() {
                 return;
             }
             row.isGenerating = true;
-            const grounded = extractGroundedSpecFromDocuments(row.topicName, row.contentName, docs);
+            const allLessons = getAllMatrixAndSpecLessonNames();
+            const grounded = extractGroundedSpecFromDocuments(row.topicName, row.contentName, docs, row.values, allLessons);
             row.isGenerating = false;
             if (!grounded.foundInDocs) {
-                showToast(`Không tìm thấy nội dung trùng khớp trực tiếp cho "${row.contentName}" trong các tài liệu đã tải lên.`, 'info');
+                showToast(`Không tìm thấy mục bài học "${row.contentName}" trong các tài liệu đã tải lên (tránh lấy nhầm bài khác).`, 'info');
                 return;
             }
             row.requirements.biet = grounded.text;
@@ -2078,7 +2505,7 @@ function formatAllRequirements() {
             row.sourceDocs = grounded.matchedFiles;
             renderSpecification();
             saveState();
-            showToast(`✅ Đã trích xuất YCCĐ cho "${row.contentName}" bám sát tài liệu (${grounded.matchedFiles.join(', ')})`, 'success');
+            showToast(`✅ Đã trích xuất YCCĐ cho riêng "${row.contentName}" khớp số câu Ma trận (${grounded.matchedFiles.join(', ')})`, 'success');
         }
 
         function applyMaterialsToSpecification(navigateToSpec = true) {
@@ -2097,10 +2524,11 @@ function formatAllRequirements() {
                 return;
             }
 
+            const allLessons = getAllMatrixAndSpecLessonNames();
             let updatedCount = 0;
             let unmatchedRows = [];
             rows.forEach(row => {
-                const grounded = extractGroundedSpecFromDocuments(row.topicName, row.contentName, docs);
+                const grounded = extractGroundedSpecFromDocuments(row.topicName, row.contentName, docs, row.values, allLessons);
                 if (grounded.foundInDocs) {
                     row.requirements.biet = grounded.text;
                     row.generatedFromMaterials = true;
@@ -2119,10 +2547,10 @@ function formatAllRequirements() {
             }
 
             if (updatedCount > 0) {
-                const extra = unmatchedRows.length > 0 ? ` (${unmatchedRows.length} bài chưa khớp trực tiếp giữ nguyên nội dung hiện tại)` : '';
-                showToast(`✅ Đã xây dựng YCCĐ bám sát tài liệu nguồn cho ${updatedCount}/${rows.length} nội dung!${extra}`, 'success');
+                const extra = unmatchedRows.length > 0 ? ` (${unmatchedRows.length} bài chưa thấy đúng mục bài trong Tài liệu nên giữ nguyên)` : '';
+                showToast(`✅ Đã xây dựng YCCĐ riêng từng bài khớp số câu Ma trận & bám sát Tài liệu cho ${updatedCount}/${rows.length} bài học!${extra}`, 'success');
             } else {
-                showToast('Chưa tìm thấy từ khóa bài học trùng khớp trong tài liệu đã tải lên. Thầy/cô kiểm tra lại tên bài học ở Ma trận hoặc nội dung file tài liệu.', 'info');
+                showToast('Chưa tìm thấy tiêu đề bài học trùng khớp chính xác trong tài liệu đã tải lên. Thầy/cô kiểm tra lại tên bài học ở Ma trận hoặc nội dung file tài liệu.', 'info');
             }
         }
         
@@ -2174,6 +2602,27 @@ function formatAllRequirements() {
             const row = appState.specificationData.rows.find(r => r.id === rowId);
             if (row) {
                 row.values[field] = parseInt(value) || 0;
+                if (!row.manualEdited) {
+                    const docs = (appState.generalMaterials || []).filter(f => f && (f.extractedText || '').trim().length > 0);
+                    const allLessons = getAllMatrixAndSpecLessonNames();
+                    if (docs.length > 0) {
+                        const grounded = extractGroundedSpecFromDocuments(row.topicName, row.contentName, docs, row.values, allLessons);
+                        if (grounded.foundInDocs) {
+                            row.requirements.biet = grounded.text;
+                            row.generatedFromMaterials = true;
+                            row.sourceDocs = grounded.matchedFiles;
+                        } else {
+                            row.requirements.biet = buildCountAlignedSpecFallback(row.contentName, row.values, { noDocMatch: true });
+                            row.generatedFromMaterials = false;
+                            row.sourceDocs = [];
+                        }
+                    } else {
+                        row.requirements.biet = buildCountAlignedSpecFallback(row.contentName, row.values);
+                        row.generatedFromMaterials = false;
+                        row.sourceDocs = [];
+                    }
+                    renderSpecification();
+                }
                 saveState();
             }
         }
@@ -5208,7 +5657,7 @@ function renderExportPreviewContent(tab) {
                                         continue;
                                     }
                                     
-                                    const isLevelHeader = /^(?:-\s*)?(nhận biết|thông hiểu|vận dụng cao|vận dụng|biết|hiểu):/i.test(trimmed);
+                                    const isLevelHeader = /^(?:-\s*)?(nhận biết|thông hiểu|vận dụng cao|vận dụng|biết|hiểu)(?:\s*\([^)]*\))?:/i.test(trimmed);
                                     if (isLevelHeader) {
                                         paragraphs.push(new docx.Paragraph({
                                             text: trimmed,
@@ -9678,6 +10127,8 @@ window.clearAllGeneralMaterials = clearAllGeneralMaterials;
 window.applyMaterialsToSpecification = applyMaterialsToSpecification;
 window.updateSpecDocumentsBadge = updateSpecDocumentsBadge;
 window.extractGroundedSpecFromDocuments = extractGroundedSpecFromDocuments;
+window.segmentDocumentIntoLessons = segmentDocumentIntoLessons;
+window.buildCountAlignedSpecFallback = buildCountAlignedSpecFallback;
 window.formatFileSize = formatFileSize;
 window.renderPDF = renderPDF;
 window.updateExportPreview = updateExportPreview;
